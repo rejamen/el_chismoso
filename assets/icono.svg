@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="El Chismoso">
+  <rect width="128" height="128" rx="28" fill="#f4ecd8"/>
+  <g transform="translate(16 20) scale(1.5)">
+    <rect x="4" y="12" width="56" height="42" rx="7" fill="#e4572e"/>
+    <path d="M4 20 L32 40 L60 20" fill="none" stroke="#22201a" stroke-width="2.5" stroke-linejoin="round" opacity=".35"/>
+    <circle cx="22" cy="28" r="9.5" fill="#fff"/>
+    <circle cx="42" cy="28" r="9.5" fill="#fff"/>
+    <circle cx="24.5" cy="30" r="4.2" fill="#22201a"/>
+    <circle cx="44.5" cy="30" r="4.2" fill="#22201a"/>
+  </g>
+</svg>
