@@ -48,27 +48,100 @@ Todo se queda en una biblioteca ("Lo que ya sé") con búsqueda y filtro por eti
 - Se anuncia en la red como **`chismoso.local`** (mDNS con Avahi), así que no
   hay que aprenderse ninguna IP.
 
-## Requisitos
+## Dónde funciona (y dónde está probado)
 
-- Linux con systemd y Avahi (probado en Ubuntu).
-- Python 3 y `python3-dbus` (para el alias `.local`).
-- [Claude Code](https://claude.com/claude-code) instalado y con sesión
-  iniciada (`claude auth login`) en una cuenta con suscripción.
-- Opcional: `poppler-utils` (`pdftotext`, `pdftoppm`) para PDFs escaneados.
+El Chismoso corre hoy, de forma permanente, en **un solo setup**. Solo ahí está
+probado; en otros puede funcionar o no.
 
-## Instalar
+| Pieza | Setup probado |
+|---|---|
+| Sistema | **Ubuntu 26.04.1 LTS** (GNOME/Wayland), kernel 7.0, en un portátil |
+| Cómo corre | **Servicio de systemd** (arranca con la PC, se reinicia solo si se cae) |
+| Python | **3.14**, solo biblioteca estándar (sin `pip`) |
+| Claude | **Claude Code 2.1.x**, con **sesión iniciada por suscripción** (`claude auth login`, plan Max), exactamente igual que cuando lo usas a mano desde una terminal |
+| Red | Wifi doméstica; nombre `chismoso.local` anunciado con **Avahi** (mDNS) |
+| Paquetes del sistema | `avahi-daemon`, `python3-dbus`, `python3-gi`, `poppler-utils` |
+
+No he probado: otras distribuciones, macOS ni Windows, ni clientes que no
+resuelvan `.local` (algunos Android antiguos y redes con aislamiento de
+clientes no lo hacen; ahí hay que usar la IP). Tampoco hay pruebas
+automáticas: lo verificado es el flujo real subiendo cartas desde el
+navegador. Lo mejor probado son los PDF con texto y las fotos; los **PDF
+escaneados** (solo imagen) usan un camino con `poppler-utils` que todavía no he
+validado con documentos reales.
+
+### Importante: usa tu suscripción, no una API
+
+El Chismoso no tiene ni pide clave de API. Llama al programa `claude` con la
+sesión que ya tengas iniciada en esa cuenta de usuario, así que **lo que
+consume es tu suscripción de Claude**, no saldo de API. Por eso:
+
+- **Cada persona necesita su propia cuenta de Claude con suscripción** y haber
+  hecho `claude auth login` con el **mismo usuario de Linux** con el que corre
+  el servicio. Las credenciales viven en `~/.claude` de ese usuario.
+- Si existe la variable `ANTHROPIC_API_KEY`, El Chismoso la **ignora a
+  propósito** para no facturarte por uso sin querer.
+- La sesión caduca de vez en cuando; si las cartas empiezan a fallar, vuelve a
+  correr `claude auth login`.
+- Tu uso cuenta contra los límites de tu plan, como cualquier otra sesión de
+  Claude Code.
+
+## Usarlo en tu casa (clonando el repo)
+
+Pasos, en una máquina Ubuntu que vaya a estar siempre encendida:
+
+**1. Dependencias del sistema**
 
 ```bash
-git clone git@github.com:rejamen/el_chismoso.git
+sudo apt install -y git python3 python3-dbus python3-gi avahi-daemon poppler-utils
+```
+
+**2. Claude Code, con tu suscripción** (con el usuario que correrá el servicio,
+no con root)
+
+Instálalo siguiendo la [guía oficial](https://code.claude.com/docs) y entra:
+
+```bash
+claude auth login      # abre el navegador; elige tu cuenta con suscripción
+claude auth status     # compruébalo
+```
+
+Debe quedar en `~/.local/bin/claude`. Si lo tienes en otra ruta, pásala en
+`CHISMOSO_CLAUDE` (ver más abajo).
+
+**3. Clonar e instalar el servicio**
+
+```bash
+git clone https://github.com/rejamen/el_chismoso.git
 cd el_chismoso
 sudo ./deploy/install.sh
 ```
 
-Eso instala dos servicios de systemd (`chismoso` y `chismoso-mdns`), los
-activa al arrancar y los reinicia con el código actual. Abre
-<http://chismoso.local> desde cualquier dispositivo de la casa.
+El instalador usa **tu usuario** (el que llamó a `sudo`) y **la carpeta donde
+clonaste**: crea `chismoso.service` y `chismoso-mdns.service` en
+`/etc/systemd/system/`, los activa al arrancar y los reinicia. No mueve ni
+copia el código; si cambias la carpeta de sitio, vuelve a correr
+`install.sh` desde la nueva ruta.
+
+**4. Abrir**
+
+Desde cualquier dispositivo de la misma red: <http://chismoso.local>
+(o `http://IP-de-la-PC` si tu dispositivo no resuelve `.local`).
+
+**5. Probar con una carta**
+
+Sube un PDF o una foto. Tarda entre unos segundos y un par de minutos según el
+tamaño. El resultado aparece solo en "Lo que ya sé".
 
 Para quitarlo: `sudo ./deploy/install.sh --uninstall`.
+
+Notas:
+- Si cambias `app/server.py` o `app/procesar.py`, reinicia con
+  `sudo systemctl restart chismoso`. La página (`app/static/index.html`) y las
+  reglas (`reglas/general.md`) se leen en cada uso, sin reiniciar.
+- Los registros: `journalctl -u chismoso -f`.
+- Dentro de las reglas y de la página todo está en español; si tus cartas no
+  son en alemán, cambia `reglas/general.md`.
 
 ### Que no se apague con la tapa cerrada
 
