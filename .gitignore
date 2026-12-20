@@ -1,0 +1,24 @@
+# Documentos: NUNCA al repo (ni cartas reales ni ejemplos)
+cartas/
+ejemplos/
+
+# Por si se cuela alguno en otra carpeta
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.tif
+*.tiff
+*.heic
+*.doc
+*.docx
+
+# Datos generados por la app
+estado.json
+resultado.json
+
+__pycache__/
+*.pyc
+.env

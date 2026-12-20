@@ -1,0 +1,14 @@
+[Unit]
+Description=El Chismoso (alias mDNS chismoso.local)
+After=avahi-daemon.service network-online.target
+Wants=avahi-daemon.service network-online.target
+
+[Service]
+User=@USER@
+ExecStart=/usr/bin/python3 -I @DIR@/app/mdns_alias.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
