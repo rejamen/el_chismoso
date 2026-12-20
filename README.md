@@ -25,6 +25,11 @@ de tu red local, y **El Chismoso** te devuelve, en español:
 
 Todo se queda en una biblioteca ("Lo que ya sé") con búsqueda y filtro por etiqueta.
 
+Y si algo no queda claro, **dentro de cada carta puedes preguntarle más** a
+Claude ("¿cuánto pagaría si me paso del plazo?", "¿quién firma?") y te responde
+ahí mismo. Cada carta guarda su propio historial de preguntas y respuestas, y lo
+ves cada vez que la abres.
+
 ## Cómo funciona
 
 <p align="center">
@@ -34,14 +39,19 @@ Todo se queda en una biblioteca ("Lo que ya sé") con búsqueda y filtro por eti
 - **Sin OCR y sin API de pago por uso.** La lectura la hace Claude Code en modo
   sin pantalla (`claude -p`) con tu suscripción de Claude. Lee PDF y fotos
   (pdf, png, jpg, jpeg, webp, gif; hasta 25 MB).
-- **Las reglas son un archivo de texto**: [`reglas/general.md`](reglas/general.md).
-  Si quieres que traduzca distinto, que resalte otras cosas o que use otras
-  etiquetas, lo editas ahí, sin tocar código.
+- **Las reglas son archivos de texto**, sin tocar código:
+  [`reglas/general.md`](reglas/general.md) manda al leer cada carta (cómo
+  traducir, qué resaltar, qué etiquetas usar) y
+  [`reglas/preguntas.md`](reglas/preguntas.md) manda en el diálogo de preguntas.
+- **Las preguntas parten de lo ya extraído.** Claude responde primero desde el
+  análisis guardado y solo vuelve a leer la carta original si la respuesta no
+  está ahí.
 - **Claude solo puede leer** la carpeta de la carta: no ejecuta comandos, no
   escribe archivos y no sale a internet. Y las reglas le dicen que lo que
   pone la carta son *datos*, nunca órdenes.
 - **Sin base de datos**: cada carta es una carpeta en `cartas/` con el original,
-  su estado y su resultado. Fácil de respaldar, fácil de entender.
+  su estado, su resultado y el historial de preguntas (`chat.json`). Fácil de
+  respaldar, fácil de entender.
 - **Solo biblioteca estándar de Python**: nada que instalar con `pip`.
 - Se anuncia en la red como **`chismoso.local`** (mDNS con Avahi), así que no
   hay que aprenderse ninguna IP.
@@ -54,7 +64,13 @@ Todo se queda en una biblioteca ("Lo que ya sé") con búsqueda y filtro por eti
   <img src="assets/capturas/detalle.png" alt="Detalle de una carta: en corto, lo importante, plazos, dinero y qué hacer" width="460">
 </p>
 
+<p align="center">
+  <img src="assets/capturas/chat.png" alt="Dentro de una carta, el cuadro para preguntarle más al Chismoso, con su historial" width="460">
+</p>
+
 <p align="center"><sub>
+  Arriba: la portada y el detalle de una carta. Abajo: las preguntas que le haces
+  a cada carta, con su historial.<br>
   Capturas con una carta ficticia de ejemplo (un recordatorio de pago inventado).
   La página se adapta al móvil y cambia sola entre modo claro y oscuro.
 </sub></p>
@@ -191,7 +207,7 @@ Variables de entorno (opcionales):
 ```
 app/        servidor HTTP, cola, llamada a Claude y alias mDNS
   static/   la página (una sola, sin dependencias)
-reglas/     las reglas que sigue Claude (editables)
+reglas/     las reglas que sigue Claude: al leer cartas y al responder preguntas (editables)
 deploy/     servicios systemd y scripts de instalación
 assets/     el icono
 cartas/     tus cartas (se crea sola; fuera del repo)
@@ -221,6 +237,9 @@ queda en tu máquina.
 | `POST` | `/api/cartas` | Sube una (cuerpo = archivo; cabeceras `X-Filename`, `X-Instruccion`) |
 | `GET` | `/api/cartas/<id>` | Detalle y resultado |
 | `GET` | `/api/cartas/<id>/original` | El archivo original |
+| `GET` | `/api/cartas/<id>/chat` | Historial de preguntas y respuestas de la carta |
+| `POST` | `/api/cartas/<id>/chat` | Hace una pregunta (cuerpo JSON `{"pregunta": "..."}`); se responde en segundo plano |
+| `DELETE` | `/api/cartas/<id>/chat` | Vacía el historial de la carta |
 | `POST` | `/api/cartas/<id>/reintentar` | Vuelve a procesarla |
 | `DELETE` | `/api/cartas/<id>` | La borra |
 | `GET` | `/health` | Comprobación de vida |

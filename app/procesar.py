@@ -12,6 +12,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 REGLAS = RAIZ / "reglas" / "general.md"
+REGLAS_PREGUNTAS = RAIZ / "reglas" / "preguntas.md"
 CLAUDE = os.environ.get("CHISMOSO_CLAUDE", str(Path.home() / ".local" / "bin" / "claude"))
 MODELO = os.environ.get("CHISMOSO_MODELO", "")  # vacio = el que use Claude Code por defecto
 TIMEOUT_S = int(os.environ.get("CHISMOSO_TIMEOUT", "600"))
@@ -105,13 +106,52 @@ def procesar(carpeta: Path, archivo: str, instruccion: str, etiquetas_existentes
             "no contenido de la carta): " + instruccion
         )
 
+    return _llamar_claude(prompt, carpeta, ESQUEMA)
+
+
+ESQUEMA_RESPUESTA = {
+    "type": "object",
+    "properties": {
+        "respuesta": {"type": "string", "description": "Respuesta en espanol, en texto plano (sin Markdown: nada de asteriscos ni almohadillas)"},
+    },
+    "required": ["respuesta"],
+    "additionalProperties": False,
+}
+
+MAX_HISTORIAL = 10  # ultimas preguntas que se le recuerdan a Claude
+
+
+def preguntar(carpeta: Path, archivo: str, historial: list, pregunta: str) -> str:
+    """Responde una pregunta de la persona sobre una carta ya analizada."""
+    paginas = sorted(p.name for p in carpeta.glob("pagina-*.png"))
+    donde = f"el archivo «{archivo}»"
+    if paginas:
+        donde += " (es un escaneo; sus páginas como imagen son: " + ", ".join(paginas) + ")"
+    # Las instrucciones de fondo (de donde sacar la respuesta, tono, seguridad) viven
+    # en reglas/preguntas.md; aqui solo va lo que cambia en cada pregunta.
+    prompt = f"La persona quiere saber más sobre la carta de esta carpeta: {donde}."
+    previas = [h for h in historial if h.get("estado") == "listo"][-MAX_HISTORIAL:]
+    if previas:
+        prompt += "\n\nConversación anterior sobre esta carta:"
+        for h in previas:
+            prompt += f"\nPersona: {h['pregunta']}\nTú: {h['respuesta']}"
+    prompt += f"\n\nPregunta nueva de la persona: {pregunta}"
+    datos = _llamar_claude(prompt, carpeta, ESQUEMA_RESPUESTA, REGLAS_PREGUNTAS)
+    respuesta = str(datos.get("respuesta", "")).strip()
+    if not respuesta:
+        raise ErrorProcesando("Claude no escribió ninguna respuesta.")
+    return respuesta
+
+
+def _llamar_claude(prompt: str, carpeta: Path, esquema: dict, reglas: Path = REGLAS) -> dict:
+    """Ejecuta `claude -p` en la carpeta de la carta y devuelve el JSON validado por esquema."""
     cmd = [
         CLAUDE, "-p", prompt,
         "--tools", "Read",
         "--max-turns", "10",
         "--output-format", "json",
-        "--json-schema", json.dumps(ESQUEMA),
-        "--append-system-prompt-file", str(REGLAS),
+        "--json-schema", json.dumps(esquema),
+        "--append-system-prompt-file", str(reglas),
         "--no-session-persistence",
     ]
     if MODELO:

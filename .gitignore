@@ -21,6 +21,7 @@ ejemplos/
 
 # Datos generados por la app
 estado.json
+chat.json
 resultado.json
 
 __pycache__/

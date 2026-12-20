@@ -196,6 +196,25 @@
     color: var(--ink); background: transparent; border: 1.5px solid var(--line); }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
   .btn.peligro:hover { border-color: #c92a2a; color: #c92a2a; }
+  .btn.primario { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primario:hover { color: #fff; filter: brightness(1.08); }
+  .btn:disabled { opacity: .5; cursor: default; }
+
+  /* Preguntas sobre una carta */
+  .hilo { display: grid; gap: .9rem; margin-bottom: .8rem; }
+  .par { display: grid; gap: .4rem; }
+  .par p { margin: 0; padding: .55rem .8rem; border-radius: 12px; white-space: pre-wrap; max-width: 92%; overflow-wrap: anywhere; }
+  .par .pregunta { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 3px; }
+  .par .resp { justify-self: start; background: var(--card); border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    border-bottom-left-radius: 3px; }
+  .par .resp.pensando { color: var(--muted); font-style: italic; }
+  .par .resp.err { color: #c92a2a; }
+  .par time { font-size: .72rem; color: var(--muted); justify-self: start; }
+  .par .pregunta + time { justify-self: end; }
+  .chat-form { display: grid; gap: .5rem; }
+  .chat-form textarea { margin-top: 0; resize: vertical; min-height: 3.2rem; }
+  .chat-form .acc { justify-content: space-between; align-items: center; }
+  .chat-form small { color: var(--muted); }
 </style>
 </head>
 <body>
@@ -360,6 +379,66 @@
   }
   $("buscar").addEventListener("input", e => { estado.q = e.target.value; pintar(); });
 
+  // Preguntas a Claude sobre una carta (el historial vive en cartas/<id>/chat.json)
+  function chatDe(id, dlg) {
+    let datos = [], timer = null;
+    const hilo = el("div", { className: "hilo" });
+    const caja = el("textarea", { className: "extra", rows: 2, maxLength: 2000,
+      placeholder: "Pregúntale algo sobre esta carta… (ej. ¿qué pasa si no pago a tiempo?)" });
+    const enviar = el("button", { className: "btn primario", type: "button", textContent: "Preguntar" });
+    const vaciar = el("button", { className: "btn", type: "button", textContent: "Vaciar historial" });
+    const aviso = el("small", { textContent: "Enter envía · Shift+Enter, línea nueva" });
+
+    const hora = e => new Date(e.fecha).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const par = e => el("div", { className: "par" },
+      el("p", { className: "pregunta", textContent: e.pregunta }),
+      e.estado === "pendiente" ? el("p", { className: "resp pensando", textContent: "Chismeando…" })
+        : e.estado === "error" ? el("p", { className: "resp err", textContent: "Se me atragantó: " + e.mensaje })
+        : el("p", { className: "resp", textContent: e.respuesta }),
+      el("time", { textContent: hora(e) }));
+
+    const pintarChat = (bajar) => {
+      const espera = datos.some(e => e.estado === "pendiente");
+      hilo.hidden = vaciar.hidden = datos.length === 0;
+      hilo.replaceChildren(...datos.map(par));
+      enviar.disabled = espera;
+      enviar.textContent = espera ? "Pensando…" : "Preguntar";
+      if (bajar && hilo.lastElementChild) hilo.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    async function refrescar(bajar) {
+      clearTimeout(timer);
+      if (!dlg.open || dlg.dataset.id !== id) return;  // se cerró o se abrió otra carta
+      try { datos = await (await fetch(`/api/cartas/${id}/chat`)).json(); }
+      catch { timer = setTimeout(refrescar, 4000); return; }
+      const antes = hilo.childElementCount;
+      pintarChat(bajar || datos.length !== antes);
+      if (datos.some(e => e.estado === "pendiente")) timer = setTimeout(refrescar, 2000);
+    }
+    async function preguntar() {
+      const pregunta = caja.value.trim();
+      if (!pregunta || enviar.disabled) return;
+      enviar.disabled = true;
+      try {
+        const r = await fetch(`/api/cartas/${id}/chat`, { method: "POST", body: JSON.stringify({ pregunta }) });
+        if (!r.ok) { aviso.textContent = (await r.json()).error || "No pude enviarla."; enviar.disabled = false; return; }
+        caja.value = ""; aviso.textContent = "Enter envía · Shift+Enter, línea nueva";
+        refrescar(true);
+      } catch { aviso.textContent = "Se cortó la conexión con El Chismoso."; enviar.disabled = false; }
+    }
+    enviar.addEventListener("click", preguntar);
+    caja.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); preguntar(); } });
+    vaciar.addEventListener("click", async () => {
+      if (!confirm("¿Vaciar las preguntas y respuestas de esta carta?")) return;
+      await fetch(`/api/cartas/${id}/chat`, { method: "DELETE" }); datos = []; pintarChat();
+    });
+    hilo.hidden = vaciar.hidden = true;
+    // El diálogo aún se está armando (no está abierto ni tiene su id): cargar el historial justo después.
+    setTimeout(() => refrescar(false), 0);
+    return el("div", {}, el("h4", { textContent: "Pregúntale más al Chismoso" }), hilo,
+      el("div", { className: "chat-form" }, caja,
+        el("div", { className: "acc" }, el("div", { className: "acc" }, enviar, vaciar), aviso)));
+  }
+
   const seccion = (titulo, nodo) => nodo ? el("div", {}, el("h4", { textContent: titulo }), nodo) : null;
   const lista = (items, tag = "ul") => items && items.length ? el(tag, {}, items.map(i => el("li", { textContent: i }))) : null;
 
@@ -388,8 +467,10 @@
       seccion("Plazos", lista(r.plazos.map(p => `${p.fecha}: ${p.descripcion}`))),
       seccion("Dinero", lista(r.montos.map(m => `${m.importe}: ${m.descripcion}`))),
       seccion("Qué hacer", lista(r.acciones, "ol")),
-      seccion("Traducción completa", el("pre", { textContent: r.traduccion }))
+      seccion("Traducción completa", el("pre", { textContent: r.traduccion })),
+      chatDe(id, dlg)
     ] : [el("h3", { textContent: c.nombre }), el("p", { textContent: c.estado === "error" ? "Se me atragantó: " + c.mensaje : "Todavía la estoy leyendo…" })];
+    dlg.dataset.id = id;
     dlg.replaceChildren(el("div", { className: "det" }, ...cuerpo, acciones));
     dlg.showModal();
   }

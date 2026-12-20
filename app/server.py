@@ -38,6 +38,11 @@ EXTENSIONES = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif"}
 ID_RE = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{3}$")
 
 cola: "queue.Queue[str]" = queue.Queue()
+# Preguntas sobre una carta: cola y trabajador propios, para que una pregunta
+# no espere detras de cartas largas. Entre ellas, una a la vez.
+cola_chat: "queue.Queue[tuple]" = queue.Queue()
+candado_chat = threading.Lock()
+MAX_PREGUNTA = 2000
 
 
 # ---------- almacenamiento ----------
@@ -91,6 +96,36 @@ def resumen_carta(c: Path) -> dict:
     }
 
 
+def leer_chat(c: Path) -> list:
+    datos = leer_json(c / "chat.json")
+    return datos if isinstance(datos, list) else []
+
+
+def nueva_pregunta(c: Path, pregunta: str) -> dict:
+    entrada = {
+        "id": secrets.token_hex(4), "pregunta": pregunta, "respuesta": "",
+        "estado": "pendiente", "mensaje": "", "fecha": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    with candado_chat:
+        chat = leer_chat(c)
+        chat.append(entrada)
+        escribir_json(c / "chat.json", chat)
+    cola_chat.put((c.name, entrada["id"]))
+    return entrada
+
+
+def actualizar_pregunta(c: Path, qid: str, **campos) -> None:
+    with candado_chat:
+        if not c.is_dir():
+            return  # borraron la carta mientras Claude respondia
+        chat = leer_chat(c)
+        encontrada = [e for e in chat if e.get("id") == qid]
+        if not encontrada:
+            return  # vaciaron el historial mientras tanto
+        encontrada[0].update(campos)
+        escribir_json(c / "chat.json", chat)
+
+
 def cambiar_estado(c: Path, estado: str, mensaje: str = "") -> None:
     est = leer_json(c / "estado.json") or {}
     est.update({"estado": estado, "mensaje": mensaje})
@@ -123,6 +158,31 @@ def trabajador() -> None:
             cola.task_done()
 
 
+def trabajador_chat() -> None:
+    while True:
+        id_, qid = cola_chat.get()
+        c = carpeta(id_)
+        try:
+            if not c or not c.is_dir():
+                continue  # la carta se borro mientras esperaba
+            chat = leer_chat(c)
+            entrada = next((e for e in chat if e.get("id") == qid), None)
+            orig = archivo_original(c)
+            if entrada is None or orig is None:
+                continue
+            # Solo lo que se preguntó ANTES de esta pregunta cuenta como historial
+            previo = chat[:chat.index(entrada)]
+            r = procesar.preguntar(c, orig.name, previo, entrada["pregunta"])
+            actualizar_pregunta(c, qid, respuesta=r, estado="listo", mensaje="")
+        except procesar.ErrorProcesando as e:
+            actualizar_pregunta(c, qid, estado="error", mensaje=str(e))
+        except Exception as e:
+            if c and c.is_dir():
+                actualizar_pregunta(c, qid, estado="error", mensaje=f"Error inesperado: {e}")
+        finally:
+            cola_chat.task_done()
+
+
 def recuperar_pendientes() -> None:
     """Tras un reinicio, vuelve a encolar lo que se quedo a medias."""
     CARTAS.mkdir(exist_ok=True)
@@ -131,6 +191,10 @@ def recuperar_pendientes() -> None:
         if est and est.get("estado") in ("en_cola", "procesando"):
             cambiar_estado(c, "en_cola")
             cola.put(c.name)
+        if c.is_dir():
+            for e in leer_chat(c):
+                if e.get("estado") == "pendiente":
+                    cola_chat.put((c.name, e["id"]))
 
 
 def nueva_carta(nombre: str, datos: bytes, instruccion: str) -> str:
@@ -173,7 +237,7 @@ def render_index() -> bytes:
 # ---------- HTTP ----------
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "ElChismoso/0.3"
+    server_version = "ElChismoso/0.4"
 
     def _send(self, code: int, body: bytes, ctype: str, extra=None) -> None:
         self.send_response(code)
@@ -205,6 +269,11 @@ class Handler(BaseHTTPRequestHandler):
             if not c or not c.is_dir():
                 return self._json(404, {"error": "No existe esa carta."})
             self._json(200, {**resumen_carta(c), "resultado": leer_json(c / "resultado.json")})
+        elif m := re.fullmatch(r"/api/cartas/([^/]+)/chat", ruta):
+            c = carpeta(m[1])
+            if not c or not c.is_dir():
+                return self._json(404, {"error": "No existe esa carta."})
+            self._json(200, leer_chat(c))
         elif m := re.fullmatch(r"/api/cartas/([^/]+)/original", ruta):
             c = carpeta(m[1])
             orig = archivo_original(c) if c and c.is_dir() else None
@@ -231,6 +300,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(413, {"error": "El archivo está vacío o pasa de 25 MB."})
             datos = self.rfile.read(n)
             self._json(201, {"id": nueva_carta(nombre, datos, instruccion)})
+        elif m := re.fullmatch(r"/api/cartas/([^/]+)/chat", ruta):
+            c = carpeta(m[1])
+            if not c or not c.is_dir():
+                return self._json(404, {"error": "No existe esa carta."})
+            if (leer_json(c / "estado.json") or {}).get("estado") != "listo" or not (c / "resultado.json").exists():
+                return self._json(409, {"error": "Espera a que termine de leer la carta antes de preguntarle."})
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                cuerpo = json.loads(self.rfile.read(min(n, 20000)).decode("utf-8"))
+                pregunta = str(cuerpo.get("pregunta", "")).strip()
+            except (ValueError, UnicodeDecodeError, AttributeError):
+                return self._json(400, {"error": "No entendí la pregunta."})
+            if not pregunta:
+                return self._json(400, {"error": "Escribe una pregunta."})
+            if len(pregunta) > MAX_PREGUNTA:
+                return self._json(413, {"error": f"La pregunta es muy larga (máximo {MAX_PREGUNTA} caracteres)."})
+            self._json(202, nueva_pregunta(c, pregunta))
         elif m := re.fullmatch(r"/api/cartas/([^/]+)/reintentar", ruta):
             c = carpeta(m[1])
             if not c or not c.is_dir():
@@ -242,6 +328,14 @@ class Handler(BaseHTTPRequestHandler):
             self._json(404, {"error": "Ruta desconocida."})
 
     def do_DELETE(self):  # noqa: N802
+        mc = re.fullmatch(r"/api/cartas/([^/]+)/chat", self._ruta())
+        if mc:
+            c = carpeta(mc[1])
+            if not c or not c.is_dir():
+                return self._json(404, {"error": "No existe esa carta."})
+            with candado_chat:
+                (c / "chat.json").unlink(missing_ok=True)
+            return self._json(200, {"vaciado": c.name})
         m = re.fullmatch(r"/api/cartas/([^/]+)", self._ruta())
         c = carpeta(m[1]) if m else None
         if not c or not c.is_dir():
@@ -253,6 +347,7 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     recuperar_pendientes()
     threading.Thread(target=trabajador, daemon=True).start()
+    threading.Thread(target=trabajador_chat, daemon=True).start()
     httpd = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"El Chismoso escuchando en {HOST}:{PORT}", flush=True)
     try:
