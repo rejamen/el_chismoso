@@ -27,11 +27,9 @@ Todo se queda en una biblioteca ("Lo que ya sé") con búsqueda y filtro por eti
 
 ## Cómo funciona
 
-```
- navegador ──subir carta──▶ servidor (Python) ──▶ claude -p (Claude Code) ──▶ resultado.json
- chismoso.local              cola de 1 trabajo       lee la carta con las          traducción, plazos,
-                                                     reglas de reglas/general.md   montos, etiquetas…
-```
+<p align="center">
+  <img src="assets/flujo.svg" alt="Flujo: navegador, servidor, Claude Code y resultado; las reglas alimentan a Claude" width="900">
+</p>
 
 - **Sin OCR y sin API de pago por uso.** La lectura la hace Claude Code en modo
   sin pantalla (`claude -p`) con tu suscripción de Claude. Lee PDF y fotos
