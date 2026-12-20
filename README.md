@@ -54,10 +54,6 @@ Todo se queda en una biblioteca ("Lo que ya sé") con búsqueda y filtro por eti
   <img src="assets/capturas/detalle.png" alt="Detalle de una carta: en corto, lo importante, plazos, dinero y qué hacer" width="460">
 </p>
 
-<p align="center">
-  <img src="assets/capturas/movil.png" alt="El Chismoso en el móvil" width="260">
-</p>
-
 <p align="center"><sub>
   Capturas con una carta ficticia de ejemplo (un recordatorio de pago inventado).
   La página se adapta al móvil y cambia sola entre modo claro y oscuro.
