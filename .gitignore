@@ -15,6 +15,10 @@ ejemplos/
 *.doc
 *.docx
 
+# Excepción: capturas de la app (con la carta ficticia de ejemplo), solo en esta carpeta
+!assets/capturas/
+!assets/capturas/*.png
+
 # Datos generados por la app
 estado.json
 resultado.json

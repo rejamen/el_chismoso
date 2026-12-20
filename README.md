@@ -46,6 +46,23 @@ Todo se queda en una biblioteca ("Lo que ya sé") con búsqueda y filtro por eti
 - Se anuncia en la red como **`chismoso.local`** (mDNS con Avahi), así que no
   hay que aprenderse ninguna IP.
 
+## Cómo luce
+
+<p align="center">
+  <img src="assets/capturas/portada.png" alt="Portada de El Chismoso con la zona para soltar cartas y la biblioteca" width="460">
+  &nbsp;
+  <img src="assets/capturas/detalle.png" alt="Detalle de una carta: en corto, lo importante, plazos, dinero y qué hacer" width="460">
+</p>
+
+<p align="center">
+  <img src="assets/capturas/movil.png" alt="El Chismoso en el móvil" width="260">
+</p>
+
+<p align="center"><sub>
+  Capturas con una carta ficticia de ejemplo (un recordatorio de pago inventado).
+  La página se adapta al móvil y cambia sola entre modo claro y oscuro.
+</sub></p>
+
 ## Dónde funciona (y dónde está probado)
 
 El Chismoso corre hoy, de forma permanente, en **un solo setup**. Solo ahí está
