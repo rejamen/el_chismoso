@@ -6,7 +6,7 @@
 
 <p align="center">
   <em>Dame esa carta, que yo me entero de todo.</em><br>
-  El asistente de casa que lee tus cartas en alemán y te las cuenta en cristiano.
+  El asistente de casa que lee tus cartas en alemán y te las cuenta en cubano.
 </p>
 
 ---
