@@ -21,14 +21,22 @@ de tu red local, y **El Chismoso** te devuelve, en español:
 - los **puntos clave**,
 - los **plazos** (con fecha) y los **montos** (a pagar o a recibir),
 - **qué hacer**, paso a paso, y qué tan **urgente** es,
-- y unas **etiquetas** para que todo quede organizado y se pueda buscar.
+- y unas **etiquetas** para que todo quede organizado y se pueda filtrar.
 
-Todo se queda en una biblioteca ("Lo que ya sé") con búsqueda y filtro por etiqueta.
+Todo se queda en una biblioteca ("Ya lo sé todo, así que pregunta") con filtro por etiqueta.
 
 Y si algo no queda claro, **dentro de cada carta puedes preguntarle más** a
 Claude ("¿cuánto pagaría si me paso del plazo?", "¿quién firma?") y te responde
 ahí mismo. Cada carta guarda su propio historial de preguntas y respuestas, y lo
 ves cada vez que la abres.
+
+Y como todas las cartas que ya leyó forman su **memoria**, también puedes
+preguntarle por **todas a la vez** desde la barra de la biblioteca, en la
+portada: "¿tengo algún plazo del Finanzamt este mes?", "¿cuánto tengo que pagar
+antes de que acabe el año?", "¿ya puedo tirar las más viejas?". Puedes nombrar
+etiquetas (`#finanzamt`) para acotar. La respuesta sale en un panel, con enlaces
+a las cartas que usó, y tus preguntas anteriores quedan guardadas. Las etiquetas
+de debajo siguen sirviendo para filtrar la lista de cartas.
 
 ## Cómo funciona
 
@@ -42,15 +50,22 @@ ves cada vez que la abres.
 - **Las reglas son archivos de texto**, sin tocar código:
   [`reglas/general.md`](reglas/general.md) manda al leer cada carta (cómo
   traducir, qué resaltar, qué etiquetas usar) y
-  [`reglas/preguntas.md`](reglas/preguntas.md) manda en el diálogo de preguntas.
+  [`reglas/preguntas.md`](reglas/preguntas.md) manda en las preguntas sobre una
+  carta y [`reglas/memoria.md`](reglas/memoria.md) en las preguntas sobre todas
+  (por ejemplo, que filtre primero por etiquetas).
 - **Las preguntas parten de lo ya extraído.** Claude responde primero desde el
-  análisis guardado y solo vuelve a leer la carta original si la respuesta no
-  está ahí.
-- **Claude solo puede leer** la carpeta de la carta: no ejecuta comandos, no
-  escribe archivos y no sale a internet. Y las reglas le dicen que lo que
-  pone la carta son *datos*, nunca órdenes.
+  análisis guardado de cada carta y solo vuelve a leer la original si la
+  respuesta no está ahí. Claude solo lee: no puede borrar ni modificar tus cartas.
+- **Solo habla de tus cartas.** Si le pides una poesía, un script o una receta,
+  se disculpa con su gracia y te devuelve a lo suyo. Esa regla vive en
+  `reglas/memoria.md` y `reglas/preguntas.md`, y la puedes ajustar.
+- **Claude solo puede leer**: la carpeta de la carta, o la de todas tus cartas
+  cuando le preguntas por la biblioteca entera. No ejecuta comandos, no escribe
+  archivos y no sale a internet. Y las reglas le dicen que lo que pone la carta
+  son *datos*, nunca órdenes.
 - **Sin base de datos**: cada carta es una carpeta en `cartas/` con el original,
-  su estado, su resultado y el historial de preguntas (`chat.json`). Fácil de
+  su estado, su resultado y el historial de preguntas (`chat.json`). Las
+  preguntas sobre toda la memoria van en `cartas/_memoria.json`. Fácil de
   respaldar, fácil de entender.
 - **Solo biblioteca estándar de Python**: nada que instalar con `pip`.
 - Se anuncia en la red como **`chismoso.local`** (mDNS con Avahi), así que no
@@ -59,19 +74,21 @@ ves cada vez que la abres.
 ## Cómo luce
 
 <p align="center">
-  <img src="assets/capturas/portada.png" alt="Portada de El Chismoso con la zona para soltar cartas y la biblioteca" width="460">
+  <img src="assets/capturas/portada.png" alt="Portada de El Chismoso: zona para soltar cartas, barra para preguntar, etiquetas y biblioteca" width="460">
   &nbsp;
   <img src="assets/capturas/detalle.png" alt="Detalle de una carta: en corto, lo importante, plazos, dinero y qué hacer" width="460">
 </p>
 
 <p align="center">
   <img src="assets/capturas/chat.png" alt="Dentro de una carta, el cuadro para preguntarle más al Chismoso, con su historial" width="460">
+  &nbsp;
+  <img src="assets/capturas/memoria.png" alt="Pop-up para preguntar por todas las cartas a la vez, con su historial" width="460">
 </p>
 
 <p align="center"><sub>
-  Arriba: la portada y el detalle de una carta. Abajo: las preguntas que le haces
-  a cada carta, con su historial.<br>
-  Capturas con una carta ficticia de ejemplo (un recordatorio de pago inventado).
+  Arriba: la portada y el detalle de una carta. Abajo: las preguntas dentro de una
+  carta y las preguntas sobre todas las cartas a la vez.<br>
+  Capturas con cartas ficticias de ejemplo (recordatorios y avisos inventados).
   La página se adapta al móvil y cambia sola entre modo claro y oscuro.
 </sub></p>
 
@@ -158,17 +175,17 @@ Desde cualquier dispositivo de la misma red: <http://chismoso.local>
 **5. Probar con una carta**
 
 Sube un PDF o una foto. Tarda entre unos segundos y un par de minutos según el
-tamaño. El resultado aparece solo en "Lo que ya sé".
+tamaño. El resultado aparece solo en la biblioteca.
 
 Para quitarlo: `sudo ./deploy/install.sh --uninstall`.
 
 Notas:
 - Si cambias `app/server.py` o `app/procesar.py`, reinicia con
   `sudo systemctl restart chismoso`. La página (`app/static/index.html`) y las
-  reglas (`reglas/general.md`) se leen en cada uso, sin reiniciar.
+  reglas (`reglas/*.md`) se leen en cada uso, sin reiniciar.
 - Los registros: `journalctl -u chismoso -f`.
 - Dentro de las reglas y de la página todo está en español; si tus cartas no
-  son en alemán, cambia `reglas/general.md`.
+  son en alemán, cambia `reglas/general.md` (y las reglas de las preguntas).
 
 ### Que no se apague con la tapa cerrada
 
@@ -199,7 +216,7 @@ Variables de entorno (opcionales):
 | `CHISMOSO_CARTAS` | Dónde se guardan las cartas | `./cartas` |
 | `CHISMOSO_CLAUDE` | Ruta del ejecutable de Claude Code | `~/.local/bin/claude` |
 | `CHISMOSO_MODELO` | Modelo a usar | el de tu Claude Code |
-| `CHISMOSO_TIMEOUT` | Segundos máximos por carta | `600` |
+| `CHISMOSO_TIMEOUT` | Segundos máximos por carta o pregunta | `600` |
 | `CHISMOSO_MDNS_NAME` | Nombre en la red local | `chismoso.local` |
 
 ## Estructura
@@ -209,7 +226,7 @@ app/        servidor HTTP, cola, llamada a Claude y alias mDNS
   static/   la página (una sola, sin dependencias)
 reglas/     las reglas que sigue Claude: al leer cartas y al responder preguntas (editables)
 deploy/     servicios systemd y scripts de instalación
-assets/     el icono
+assets/     el icono, el diagrama y las capturas del README
 cartas/     tus cartas (se crea sola; fuera del repo)
 ```
 
@@ -226,6 +243,8 @@ queda en tu máquina.
   las cartas. Úsalo en una red de confianza.
 - La sesión de Claude caduca de vez en cuando; si las cartas empiezan a dar
   error, vuelve a correr `claude auth login`.
+- Preguntar por toda la biblioteca lee cada vez las fichas de todas las cartas;
+  con muchas cartas tardará más. No lo he probado con una biblioteca grande.
 - Esto es la versión 0: la persistencia son archivos en disco, sin respaldos
   automáticos.
 
@@ -234,12 +253,11 @@ queda en tu máquina.
 | Método | Ruta | Qué hace |
 |---|---|---|
 | `GET` | `/api/cartas` | Lista las cartas |
-| `POST` | `/api/cartas` | Sube una (cuerpo = archivo; cabeceras `X-Filename`, `X-Instruccion`) |
+| `POST` | `/api/cartas` | Sube una (cuerpo = archivo; cabecera `X-Filename`) |
 | `GET` | `/api/cartas/<id>` | Detalle y resultado |
 | `GET` | `/api/cartas/<id>/original` | El archivo original |
-| `GET` | `/api/cartas/<id>/chat` | Historial de preguntas y respuestas de la carta |
-| `POST` | `/api/cartas/<id>/chat` | Hace una pregunta (cuerpo JSON `{"pregunta": "..."}`); se responde en segundo plano |
-| `DELETE` | `/api/cartas/<id>/chat` | Vacía el historial de la carta |
+| `GET` / `POST` / `DELETE` | `/api/cartas/<id>/chat` | Historial de preguntas de una carta / hacer una pregunta (cuerpo JSON `{"pregunta": "..."}`, se responde en segundo plano) / vaciar el historial |
+| `GET` / `POST` / `DELETE` | `/api/memoria/chat` | Lo mismo, pero preguntando por todas las cartas a la vez |
 | `POST` | `/api/cartas/<id>/reintentar` | Vuelve a procesarla |
 | `DELETE` | `/api/cartas/<id>` | La borra |
 | `GET` | `/health` | Comprobación de vida |

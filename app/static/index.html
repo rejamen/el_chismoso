@@ -152,7 +152,7 @@
     .drop { transform: none; }
   }
 
-  /* Opcion extra al subir */
+  /* Cuadros de texto de los chats */
   .extra { width: 100%; margin-top: .7rem; padding: .6rem .8rem; font: inherit; color: var(--ink);
     background: var(--card); border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 10px; }
   .extra::placeholder { color: var(--muted); }
@@ -215,6 +215,22 @@
   .chat-form textarea { margin-top: 0; resize: vertical; min-height: 3.2rem; }
   .chat-form .acc { justify-content: space-between; align-items: center; }
   .chat-form small { color: var(--muted); }
+  .cab { display: flex; justify-content: space-between; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 1;
+    background: var(--bg); margin: -1.2rem -1.25rem 0; padding: 1rem 1.25rem .6rem; }
+  .cab h3 { font-size: 1.35rem; }
+  .x { flex: none; width: 2rem; height: 2rem; padding: 0; display: grid; place-items: center; cursor: pointer;
+    border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; }
+  .x svg { width: 1rem; height: 1rem; }
+  .x:hover, .x:focus-visible { background: var(--accent); color: #fff; }
+  .hilo.largo { max-height: 28rem; overflow: auto; padding-right: .3rem; }
+  .citas { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .citas .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .preg-bar { display: flex; gap: .5rem; }
+  .preg-bar input { flex: 1; min-width: 0; width: auto; }
+  .enlace { align-self: flex-start; font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 0;
+    padding: 0; cursor: pointer; text-decoration: underline; }
+  .enlace:hover { color: var(--accent); }
+  .tools h2 { margin: .5rem 0 0; }
 </style>
 </head>
 <body>
@@ -244,14 +260,19 @@
       <span class="small">o toca para buscarla (PDF, foto o scan)</span>
       <input type="file" id="file" accept="image/*,application/pdf">
     </label>
-    <input class="extra" id="extra" type="text" maxlength="500" placeholder="¿Algo en especial? (opcional) ej. dime si tengo que responder">
     <p class="reply" id="reply" role="status" aria-live="polite"></p>
   </section>
 
   <section id="biblioteca" hidden>
-    <h2>Lo que ya sé</h2>
+    <h2>Ya lo sé todo, así que pregunta</h2>
     <div class="tools">
-      <input type="search" id="buscar" placeholder="Buscar en las cartas…" aria-label="Buscar">
+      <form class="preg-bar" id="preg-bar">
+        <input type="text" id="preg" maxlength="2000" autocomplete="off" aria-label="Preguntar sobre todas las cartas"
+          placeholder="¿Qué vence este mes? ¿Cuánto debo? Suéltalo…">
+        <button class="btn primario" type="submit">Preguntar</button>
+      </form>
+      <button class="enlace" type="button" id="ver-preg" hidden></button>
+      <h2>Busco por etiquetas en un dos por tres.</h2>
       <div class="tags" id="tags"></div>
     </div>
     <div class="lista" id="lista"></div>
@@ -270,6 +291,7 @@
 </footer>
 
 <dialog id="det"></dialog>
+<dialog id="memdlg"></dialog>
 
 <script>
   // Frases: una al azar al cargar; tocar la frase cambia a otra.
@@ -313,8 +335,8 @@
     for (const h of hijos.flat()) if (h != null) n.append(h);
     return n;
   };
-  const drop = $("drop"), file = $("file"), reply = $("reply"), extra = $("extra");
-  const estado = { cartas: [], q: "", tag: "", timer: null };
+  const drop = $("drop"), file = $("file"), reply = $("reply");
+  const estado = { cartas: [], tag: "", timer: null };
 
   const decir = (txt, error = false) => { reply.textContent = txt; reply.classList.toggle("err", error); };
 
@@ -324,12 +346,11 @@
     try {
       const r = await fetch("/api/cartas", {
         method: "POST",
-        headers: { "X-Filename": encodeURIComponent(f.name), "X-Instruccion": encodeURIComponent(extra.value) },
+        headers: { "X-Filename": encodeURIComponent(f.name) },
         body: f
       });
       const d = await r.json();
       if (!r.ok) return decir(d.error || "No pude recibirla.", true);
-      extra.value = "";
       decir("Recibida. Dame unos segundos que la estoy leyendo.");
       cargar();
     } catch { decir("Se cortó la conexión con El Chismoso.", true); }
@@ -358,9 +379,7 @@
       className: "tag" + (t === estado.tag ? " on" : ""), type: "button", textContent: "#" + t,
       onclick: () => { estado.tag = estado.tag === t ? "" : t; pintar(); }
     })));
-    const q = estado.q.toLowerCase();
-    const vis = cs.filter(c => (!estado.tag || c.etiquetas.includes(estado.tag)) &&
-      (!q || [c.titulo, c.remitente, c.resumen, c.nombre, ...c.etiquetas].join(" ").toLowerCase().includes(q)));
+    const vis = cs.filter(c => !estado.tag || c.etiquetas.includes(estado.tag));
     $("nada").hidden = vis.length > 0 || cs.length === 0;
     $("lista").replaceChildren(...vis.map(tarjeta));
   }
@@ -377,24 +396,31 @@
       listo ? el("p", { className: "r", textContent: c.resumen }) : null,
       el("div", { className: "tags" }, c.etiquetas.map(t => el("span", { className: "tag", textContent: "#" + t }))));
   }
-  $("buscar").addEventListener("input", e => { estado.q = e.target.value; pintar(); });
 
-  // Preguntas a Claude sobre una carta (el historial vive en cartas/<id>/chat.json)
-  function chatDe(id, dlg) {
+  // Conversación con Claude. La usan el detalle de cada carta y la portada (toda la memoria).
+  // El historial vive en el servidor: cartas/<id>/chat.json o cartas/_memoria.json.
+  function crearChat({ url, activo, titulo, placeholder, largo, alCambiar }) {
     let datos = [], timer = null;
-    const hilo = el("div", { className: "hilo" });
-    const caja = el("textarea", { className: "extra", rows: 2, maxLength: 2000,
-      placeholder: "Pregúntale algo sobre esta carta… (ej. ¿qué pasa si no pago a tiempo?)" });
+    const hilo = el("div", { className: "hilo" + (largo ? " largo" : "") });
+    const caja = el("textarea", { className: "extra", rows: 2, maxLength: 2000, placeholder });
     const enviar = el("button", { className: "btn primario", type: "button", textContent: "Preguntar" });
     const vaciar = el("button", { className: "btn", type: "button", textContent: "Vaciar historial" });
-    const aviso = el("small", { textContent: "Enter envía · Shift+Enter, línea nueva" });
+    const AVISO = "Enter envía · Shift+Enter, línea nueva";
+    const aviso = el("small", { textContent: AVISO });
 
     const hora = e => new Date(e.fecha).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    // Cartas que Claude usó para responder (solo en las preguntas sobre toda la memoria)
+    const citas = e => {
+      const cs = (e.cartas || []).map(i => estado.cartas.find(c => c.id === i)).filter(Boolean);
+      return cs.length ? el("div", { className: "citas" }, cs.map(c => el("button", { className: "tag", type: "button",
+        title: "Abrir esta carta", textContent: "✉ " + (c.titulo || c.nombre), onclick: () => abrir(c.id) }))) : null;
+    };
     const par = e => el("div", { className: "par" },
       el("p", { className: "pregunta", textContent: e.pregunta }),
       e.estado === "pendiente" ? el("p", { className: "resp pensando", textContent: "Chismeando…" })
         : e.estado === "error" ? el("p", { className: "resp err", textContent: "Se me atragantó: " + e.mensaje })
         : el("p", { className: "resp", textContent: e.respuesta }),
+      citas(e),
       el("time", { textContent: hora(e) }));
 
     const pintarChat = (bajar) => {
@@ -403,41 +429,98 @@
       hilo.replaceChildren(...datos.map(par));
       enviar.disabled = espera;
       enviar.textContent = espera ? "Pensando…" : "Preguntar";
-      if (bajar && hilo.lastElementChild) hilo.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (alCambiar) alCambiar(datos);
+      if (!bajar) return;
+      if (largo) hilo.scrollTop = hilo.scrollHeight;
+      else if (hilo.lastElementChild) hilo.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     async function refrescar(bajar) {
       clearTimeout(timer);
-      if (!dlg.open || dlg.dataset.id !== id) return;  // se cerró o se abrió otra carta
-      try { datos = await (await fetch(`/api/cartas/${id}/chat`)).json(); }
+      if (!activo()) return;  // se cerró el diálogo o se abrió otra carta
+      try { datos = await (await fetch(url)).json(); }
       catch { timer = setTimeout(refrescar, 4000); return; }
       const antes = hilo.childElementCount;
       pintarChat(bajar || datos.length !== antes);
       if (datos.some(e => e.estado === "pendiente")) timer = setTimeout(refrescar, 2000);
     }
-    async function preguntar() {
-      const pregunta = caja.value.trim();
-      if (!pregunta || enviar.disabled) return;
+    // Sin argumento envía lo escrito en su caja; con texto (la barra de la portada) envía ese texto.
+    // Devuelve true si la pregunta salió.
+    async function preguntar(texto) {
+      const deLaBarra = typeof texto === "string";
+      const pregunta = (deLaBarra ? texto : caja.value).trim();
+      if (!pregunta || enviar.disabled) return false;
       enviar.disabled = true;
       try {
-        const r = await fetch(`/api/cartas/${id}/chat`, { method: "POST", body: JSON.stringify({ pregunta }) });
-        if (!r.ok) { aviso.textContent = (await r.json()).error || "No pude enviarla."; enviar.disabled = false; return; }
-        caja.value = ""; aviso.textContent = "Enter envía · Shift+Enter, línea nueva";
+        const r = await fetch(url, { method: "POST", body: JSON.stringify({ pregunta }) });
+        if (!r.ok) { aviso.textContent = (await r.json()).error || "No pude enviarla."; enviar.disabled = false; return false; }
+        if (!deLaBarra) caja.value = "";
+        aviso.textContent = AVISO;
         refrescar(true);
-      } catch { aviso.textContent = "Se cortó la conexión con El Chismoso."; enviar.disabled = false; }
+        return true;
+      } catch { aviso.textContent = "Se cortó la conexión con El Chismoso."; enviar.disabled = false; return false; }
     }
-    enviar.addEventListener("click", preguntar);
+    enviar.addEventListener("click", () => preguntar());
     caja.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); preguntar(); } });
     vaciar.addEventListener("click", async () => {
-      if (!confirm("¿Vaciar las preguntas y respuestas de esta carta?")) return;
-      await fetch(`/api/cartas/${id}/chat`, { method: "DELETE" }); datos = []; pintarChat();
+      if (!confirm("¿Vaciar las preguntas y respuestas guardadas aquí?")) return;
+      await fetch(url, { method: "DELETE" }); datos = []; pintarChat();
     });
     hilo.hidden = vaciar.hidden = true;
-    // El diálogo aún se está armando (no está abierto ni tiene su id): cargar el historial justo después.
-    setTimeout(() => refrescar(false), 0);
-    return el("div", {}, el("h4", { textContent: "Pregúntale más al Chismoso" }), hilo,
+    const nodo = el("div", {}, titulo ? el("h4", { textContent: titulo }) : null, hilo,
       el("div", { className: "chat-form" }, caja,
         el("div", { className: "acc" }, el("div", { className: "acc" }, enviar, vaciar), aviso)));
+    return { nodo, refrescar, preguntar };
   }
+
+  // Chat de una carta, dentro de su detalle
+  function chatDe(id, dlg) {
+    const { nodo, refrescar } = crearChat({
+      url: `/api/cartas/${id}/chat`, activo: () => dlg.open && dlg.dataset.id === id,
+      titulo: "Pregúntale más al Chismoso",
+      placeholder: "Pregúntale algo sobre esta carta… (ej. ¿qué pasa si no pago a tiempo?)"
+    });
+    // El diálogo aún se está armando (no está abierto ni tiene su id): cargar el historial justo después.
+    setTimeout(() => refrescar(false), 0);
+    return nodo;
+  }
+
+  // Preguntas sobre toda la memoria: la barra de la biblioteca ("Ya lo sé todo, así que pregunta") las envía y la respuesta sale en un panel.
+  const memdlg = $("memdlg"), verPreg = $("ver-preg");
+  const contar = datos => {
+    verPreg.hidden = datos.length === 0;
+    verPreg.textContent = `Ver mis preguntas anteriores (${datos.length})`;
+  };
+  const memoria = crearChat({
+    url: "/api/memoria/chat", activo: () => memdlg.open, largo: true, alCambiar: contar,
+    placeholder: "Sigue preguntando… (ej. ¿y cuál de esas es más urgente?)"
+  });
+  // Icono de cerrar (una X) dibujado como SVG para que herede el color naranja
+  const iconoX = () => {
+    const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    for (const [k, v] of Object.entries({ d: "M6 6l12 12M18 6L6 18", fill: "none", stroke: "currentColor",
+      "stroke-width": "2.6", "stroke-linecap": "round" })) p.setAttribute(k, v);
+    s.append(p); return s;
+  };
+  function abrirMemoria() {
+    memdlg.replaceChildren(el("div", { className: "det" },
+      el("div", { className: "cab" },
+        el("h3", { textContent: "Chismoseando en tus cartas 🤭" }),
+        el("button", { className: "x", type: "button", title: "Cerrar", ariaLabel: "Cerrar", onclick: () => memdlg.close() }, iconoX())),
+      memoria.nodo));
+    memdlg.showModal();
+    memoria.refrescar(true);
+  }
+  $("preg-bar").addEventListener("submit", async e => {
+    e.preventDefault();
+    const caja = $("preg"), texto = caja.value.trim();
+    if (!texto) return;
+    abrirMemoria();
+    if (await memoria.preguntar(texto)) caja.value = "";  // si no salió, la dejo escrita en la barra
+  });
+  verPreg.addEventListener("click", abrirMemoria);
+  memdlg.addEventListener("click", e => { if (e.target === memdlg) memdlg.close(); });
+  fetch("/api/memoria/chat").then(r => r.json()).then(contar).catch(() => {});
 
   const seccion = (titulo, nodo) => nodo ? el("div", {}, el("h4", { textContent: titulo }), nodo) : null;
   const lista = (items, tag = "ul") => items && items.length ? el(tag, {}, items.map(i => el("li", { textContent: i }))) : null;

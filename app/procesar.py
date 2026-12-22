@@ -13,6 +13,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 REGLAS = RAIZ / "reglas" / "general.md"
 REGLAS_PREGUNTAS = RAIZ / "reglas" / "preguntas.md"
+REGLAS_MEMORIA = RAIZ / "reglas" / "memoria.md"
 CLAUDE = os.environ.get("CHISMOSO_CLAUDE", str(Path.home() / ".local" / "bin" / "claude"))
 MODELO = os.environ.get("CHISMOSO_MODELO", "")  # vacio = el que use Claude Code por defecto
 TIMEOUT_S = int(os.environ.get("CHISMOSO_TIMEOUT", "600"))
@@ -89,7 +90,7 @@ def paginas_como_imagen(carpeta: Path, archivo: str):
     return paginas or None
 
 
-def procesar(carpeta: Path, archivo: str, instruccion: str, etiquetas_existentes: list) -> dict:
+def procesar(carpeta: Path, archivo: str, etiquetas_existentes: list) -> dict:
     paginas = paginas_como_imagen(carpeta, archivo)
     if paginas:
         prompt = (
@@ -100,11 +101,6 @@ def procesar(carpeta: Path, archivo: str, instruccion: str, etiquetas_existentes
         prompt = f"Procesa la carta del archivo «{archivo}» de esta carpeta siguiendo tus reglas."
     if etiquetas_existentes:
         prompt += "\nEtiquetas que ya existen (reutilízalas si encajan): " + ", ".join(etiquetas_existentes) + "."
-    if instruccion:
-        prompt += (
-            "\nLa persona pide además (esto sí es una petición suya, "
-            "no contenido de la carta): " + instruccion
-        )
 
     return _llamar_claude(prompt, carpeta, ESQUEMA)
 
@@ -143,12 +139,46 @@ def preguntar(carpeta: Path, archivo: str, historial: list, pregunta: str) -> st
     return respuesta
 
 
-def _llamar_claude(prompt: str, carpeta: Path, esquema: dict, reglas: Path = REGLAS) -> dict:
+ESQUEMA_MEMORIA = {
+    "type": "object",
+    "properties": {
+        "respuesta": {"type": "string", "description": "Respuesta en espanol, en texto plano (sin Markdown: nada de asteriscos ni almohadillas)"},
+        "cartas": {"type": "array", "items": {"type": "string"},
+                   "description": "ids de las cartas que usaste o recomiendas (vacio si ninguna)"},
+    },
+    "required": ["respuesta", "cartas"],
+    "additionalProperties": False,
+}
+
+MAX_TURNOS_MEMORIA = 30  # leer varias cartas lleva mas pasos que una sola
+
+
+def preguntar_memoria(raiz: Path, historial: list, pregunta: str, hoy: str) -> tuple:
+    """Responde una pregunta sobre el conjunto de cartas. `raiz` es la carpeta cartas/
+    (con _indice.json dentro). Devuelve (respuesta, ids_de_cartas_citadas)."""
+    # Las instrucciones de fondo (como buscar, tags, tono, seguridad) viven en reglas/memoria.md;
+    # aqui solo va lo que cambia en cada pregunta.
+    prompt = f"Hoy es {hoy}. Tu memoria (todas las cartas) está en esta carpeta; empieza por _indice.json."
+    previas = [h for h in historial if h.get("estado") == "listo"][-MAX_HISTORIAL:]
+    if previas:
+        prompt += "\n\nConversación anterior:"
+        for h in previas:
+            prompt += f"\nPersona: {h['pregunta']}\nTú: {h['respuesta']}"
+    prompt += f"\n\nPregunta nueva de la persona: {pregunta}"
+    datos = _llamar_claude(prompt, raiz, ESQUEMA_MEMORIA, REGLAS_MEMORIA, MAX_TURNOS_MEMORIA)
+    respuesta = str(datos.get("respuesta", "")).strip()
+    if not respuesta:
+        raise ErrorProcesando("Claude no escribió ninguna respuesta.")
+    ids = [i for i in datos.get("cartas", []) if isinstance(i, str)]
+    return respuesta, ids
+
+
+def _llamar_claude(prompt: str, carpeta: Path, esquema: dict, reglas: Path = REGLAS, max_turnos: int = 10) -> dict:
     """Ejecuta `claude -p` en la carpeta de la carta y devuelve el JSON validado por esquema."""
     cmd = [
         CLAUDE, "-p", prompt,
         "--tools", "Read",
-        "--max-turns", "10",
+        "--max-turns", str(max_turnos),
         "--output-format", "json",
         "--json-schema", json.dumps(esquema),
         "--append-system-prompt-file", str(reglas),
