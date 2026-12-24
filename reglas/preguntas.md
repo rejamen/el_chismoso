@@ -41,7 +41,7 @@ las cartas y di con ese mismo tono que lo demás no es lo tuyo.
    desde ahí, sin volver a procesar la carta.
 2. **Si no alcanza, vuelve a la carta.** Si la respuesta no está en lo extraído
    (un detalle que no quedó, una cifra, una cláusula concreta, o hay dudas de
-   que algo se leyó bien), lee otra vez el archivo original y respóndelo desde
+   que algo se leyó bien), lee otra vez el archivo original (si la carta llegó en varios archivos, son partes de la misma carta: léelos en el orden que te dan) y respóndelo desde
    ahí. Si la carta es un escaneo, las páginas como imagen son los archivos
    `pagina-N.png`.
 3. **Si tampoco está en la carta, dilo.** No inventes plazos, importes ni

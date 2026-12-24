@@ -25,6 +25,13 @@ de tu red local, y **El Chismoso** te devuelve, en español:
 
 Todo se queda en una biblioteca ("Ya lo sé todo, así que pregunta") con filtro por etiqueta.
 
+Si la carta tiene **varias páginas**, no hay problema: lo que eliges (una foto
+por página, varios PDF, o una mezcla) cae primero en una **bandeja**, donde
+puedes añadir más páginas, reordenarlas o quitar una que salió movida. Hasta que
+no le das a **"Listo, chismosea"** no empieza a trabajar, y entonces trata todo
+lo de la bandeja como **una sola carta**. En la portada, cada tarjeta lleva un icono que te dice
+de un vistazo si es un documento suelto (📄) o un grupo de archivos (📑).
+
 Y si algo no queda claro, **dentro de cada carta puedes preguntarle más** a
 Claude ("¿cuánto pagaría si me paso del plazo?", "¿quién firma?") y te responde
 ahí mismo. Cada carta guarda su propio historial de preguntas y respuestas, y lo
@@ -46,7 +53,7 @@ de debajo siguen sirviendo para filtrar la lista de cartas.
 
 - **Sin OCR y sin API de pago por uso.** La lectura la hace Claude Code en modo
   sin pantalla (`claude -p`) con tu suscripción de Claude. Lee PDF y fotos
-  (pdf, png, jpg, jpeg, webp, gif; hasta 25 MB).
+  (pdf, png, jpg, jpeg, webp, gif; hasta 25 MB cada uno y 20 por carta).
 - **Las reglas son archivos de texto**, sin tocar código:
   [`reglas/general.md`](reglas/general.md) manda al leer cada carta (cómo
   traducir, qué resaltar, qué etiquetas usar) y
@@ -64,7 +71,8 @@ de debajo siguen sirviendo para filtrar la lista de cartas.
   archivos y no sale a internet. Y las reglas le dicen que lo que pone la carta
   son *datos*, nunca órdenes.
 - **Sin base de datos**: cada carta es una carpeta en `cartas/` con el original,
-  su estado, su resultado y el historial de preguntas (`chat.json`). Las
+  su estado, su resultado y el historial de preguntas (`chat.json`). Si la carta
+  llegó en varios archivos, se guardan todos (`original-01.jpg`, `original-02.pdf`…). Las
   preguntas sobre toda la memoria van en `cartas/_memoria.json`. Fácil de
   respaldar, fácil de entender.
 - **Solo biblioteca estándar de Python**: nada que instalar con `pip`.
@@ -74,20 +82,26 @@ de debajo siguen sirviendo para filtrar la lista de cartas.
 ## Cómo luce
 
 <p align="center">
-  <img src="assets/capturas/portada.png" alt="Portada de El Chismoso: zona para soltar cartas, barra para preguntar, etiquetas y biblioteca" width="460">
+  <img src="assets/capturas/portada.png" alt="Portada de El Chismoso: zona para soltar cartas, barra para preguntar, etiquetas y biblioteca, con el icono de documento suelto o de grupo en cada tarjeta" width="460">
   &nbsp;
-  <img src="assets/capturas/detalle.png" alt="Detalle de una carta: en corto, lo importante, plazos, dinero y qué hacer" width="460">
+  <img src="assets/capturas/bandeja.png" alt="La bandeja: tres fotos de una carta de varias páginas esperando el botón Listo, chismosea" width="460">
 </p>
 
 <p align="center">
-  <img src="assets/capturas/chat.png" alt="Dentro de una carta, el cuadro para preguntarle más al Chismoso, con su historial" width="460">
+  <img src="assets/capturas/detalle.png" alt="Detalle de una carta: en corto, lo importante, plazos, dinero y qué hacer" width="460">
   &nbsp;
+  <img src="assets/capturas/chat.png" alt="Dentro de una carta, el cuadro para preguntarle más al Chismoso, con su historial" width="460">
+</p>
+
+<p align="center">
   <img src="assets/capturas/memoria.png" alt="Pop-up para preguntar por todas las cartas a la vez, con su historial" width="460">
 </p>
 
 <p align="center"><sub>
-  Arriba: la portada y el detalle de una carta. Abajo: las preguntas dentro de una
-  carta y las preguntas sobre todas las cartas a la vez.<br>
+  De izquierda a derecha y de arriba abajo: la portada (cada tarjeta dice si es un
+  documento suelto o un grupo de archivos), la bandeja para armar una carta de varias
+  páginas, el detalle de una carta, las preguntas dentro de una carta y las preguntas
+  sobre todas las cartas a la vez.<br>
   Capturas con cartas ficticias de ejemplo (recordatorios y avisos inventados).
   La página se adapta al móvil y cambia sola entre modo claro y oscuro.
 </sub></p>
@@ -253,9 +267,9 @@ queda en tu máquina.
 | Método | Ruta | Qué hace |
 |---|---|---|
 | `GET` | `/api/cartas` | Lista las cartas |
-| `POST` | `/api/cartas` | Sube una (cuerpo = archivo; cabecera `X-Filename`) |
+| `POST` | `/api/cartas` | Sube una carta. Un archivo: cuerpo = archivo y cabecera `X-Filename`. Varios (la bandeja): cabecera `X-Archivos` (JSON `[{"n": nombre, "t": bytes}]`, URL-encoded) y cuerpo = los archivos pegados en ese orden |
 | `GET` | `/api/cartas/<id>` | Detalle y resultado |
-| `GET` | `/api/cartas/<id>/original` | El archivo original |
+| `GET` | `/api/cartas/<id>/original` | El archivo original (`?n=2` para el segundo, si la carta llegó en varios) |
 | `GET` / `POST` / `DELETE` | `/api/cartas/<id>/chat` | Historial de preguntas de una carta / hacer una pregunta (cuerpo JSON `{"pregunta": "..."}`, se responde en segundo plano) / vaciar el historial |
 | `GET` / `POST` / `DELETE` | `/api/memoria/chat` | Lo mismo, pero preguntando por todas las cartas a la vez |
 | `POST` | `/api/cartas/<id>/reintentar` | Vuelve a procesarla |

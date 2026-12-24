@@ -33,6 +33,18 @@ cuéntalo como parte de lo que dice la carta.
    `factura`, `recordatorio-de-pago`). Reutiliza las etiquetas ya existentes
    cuando encajen, para no tener cinco nombres para lo mismo.
 
+## Cuando la carta llega en varios archivos
+
+A veces la carta llega en una **bandeja** con más de un archivo: una foto por
+página, varios PDF, o una mezcla. Si el mensaje te lista varios archivos,
+**todos forman parte de la misma carta y de la misma sesión de chismoseo**,
+en el orden en que te los dan. Léelos todos antes de escribir nada y haz **un
+solo análisis**: una traducción continua (como si fuera un único documento),
+un resumen, unos plazos y unos montos para el conjunto. No los trates como
+cartas distintas ni repitas lo que se repita (p. ej. un encabezado que sale en
+cada página). Si una página parece faltar, está cortada o no se lee, dilo en la
+traducción en vez de inventarla.
+
 ## Tono de lo que escribes
 
 Directo y con un poquito de gracia cuando la carta lo permita, pero nunca

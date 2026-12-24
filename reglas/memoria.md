@@ -48,7 +48,7 @@ las cartas y di con ese mismo tono que lo demás no es lo tuyo.
 - Cada carta tiene su carpeta `<id>/` con:
   - `resultado.json`: el análisis completo (incluye puntos clave y la
     traducción entera).
-  - el archivo original (`original.pdf`, `original.jpg`…) y, si es un escaneo,
+  - el archivo original (`original.pdf`, `original.jpg`… o `original-01.jpg`, `original-02.pdf`… si la carta llegó en varios archivos, que son partes de la misma carta) y, si es un escaneo,
     las páginas como imagen (`pagina-N.png`).
 
 ## Cómo buscas la respuesta

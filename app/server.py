@@ -23,7 +23,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import procesar  # noqa: E402
@@ -33,7 +33,9 @@ PORT = int(os.environ.get("CHISMOSO_PORT", "8080"))
 STARTED = time.time()
 STATIC = Path(__file__).resolve().parent / "static"
 CARTAS = Path(os.environ.get("CHISMOSO_CARTAS", procesar.RAIZ / "cartas"))
-MAX_BYTES = 25 * 1024 * 1024
+MAX_BYTES = 25 * 1024 * 1024        # por archivo
+MAX_ARCHIVOS = 20                   # por carta (la bandeja)
+MAX_TOTAL = 100 * 1024 * 1024       # todos los archivos de una carta juntos
 EXTENSIONES = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif"}
 ID_RE = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{3}$")
 
@@ -67,8 +69,13 @@ def carpeta(id_: str):
     return CARTAS / id_ if ID_RE.match(id_) else None
 
 
+def archivos_originales(c: Path) -> list:
+    """Los archivos de la carta, en orden: original.pdf (uno solo) u original-01.jpg, original-02.pdf…"""
+    return sorted(p for p in c.glob("original*.*") if p.is_file())
+
+
 def archivo_original(c: Path):
-    return next(iter(sorted(c.glob("original.*"))), None)
+    return next(iter(archivos_originales(c)), None)
 
 
 def etiquetas_existentes() -> list:
@@ -88,6 +95,7 @@ def resumen_carta(c: Path) -> dict:
         "estado": est.get("estado", "error"),
         "mensaje": est.get("mensaje", ""),
         "nombre": est.get("nombre", ""),
+        "archivos": est.get("archivos") or [est.get("nombre", "")],
         "creado": est.get("creado", ""),
         "titulo": res.get("titulo", ""),
         "remitente": res.get("remitente", ""),
@@ -170,12 +178,12 @@ def trabajador() -> None:
             if not c or not c.is_dir():
                 continue
             est = leer_json(c / "estado.json") or {}
-            orig = archivo_original(c)
-            if orig is None:
+            origs = archivos_originales(c)
+            if not origs:
                 cambiar_estado(c, "error", "No encuentro el archivo original.")
                 continue
             cambiar_estado(c, "procesando")
-            datos = procesar.procesar(c, orig.name, etiquetas_existentes())
+            datos = procesar.procesar(c, [o.name for o in origs], etiquetas_existentes())
             escribir_json(c / "resultado.json", datos)
             cambiar_estado(c, "listo")
         except procesar.ErrorProcesando as e:
@@ -201,10 +209,10 @@ def trabajador_chat() -> None:
             # Solo lo que se preguntó ANTES de esta pregunta cuenta como historial
             previo = chat[:chat.index(entrada)]
             if c:
-                orig = archivo_original(c)
-                if orig is None:
+                origs = archivos_originales(c)
+                if not origs:
                     continue
-                r = procesar.preguntar(c, orig.name, previo, entrada["pregunta"])
+                r = procesar.preguntar(c, [o.name for o in origs], previo, entrada["pregunta"])
                 actualizar_pregunta(ruta, qid, respuesta=r, estado="listo", mensaje="")
             else:
                 escribir_indice()
@@ -236,14 +244,20 @@ def recuperar_pendientes() -> None:
             cola_chat.put((None, e["id"]))
 
 
-def nueva_carta(nombre: str, datos: bytes) -> str:
-    ext = Path(nombre).suffix.lower()
+def nueva_carta(archivos: list) -> str:
+    """archivos: [(nombre, bytes), ...] en el orden de la bandeja. Todos forman UNA misma carta."""
     id_ = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(2)[:3]
     c = CARTAS / id_
     c.mkdir(parents=True)
-    (c / f"original{ext}").write_bytes(datos)
+    nombres = [Path(n).name for n, _ in archivos]
+    for i, (nombre, datos) in enumerate(archivos, 1):
+        ext = Path(nombre).suffix.lower()
+        destino = f"original{ext}" if len(archivos) == 1 else f"original-{i:02d}{ext}"
+        (c / destino).write_bytes(datos)
     escribir_json(c / "estado.json", {
-        "estado": "en_cola", "mensaje": "", "nombre": Path(nombre).name,
+        "estado": "en_cola", "mensaje": "",
+        "nombre": nombres[0] if len(nombres) == 1 else f"{nombres[0]} (+{len(nombres) - 1})",
+        "archivos": nombres,
         "creado": time.strftime("%Y-%m-%dT%H:%M:%S"),
     })
     cola.put(id_)
@@ -317,9 +331,14 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, leer_chat(CHAT_MEMORIA))
         elif m := re.fullmatch(r"/api/cartas/([^/]+)/original", ruta):
             c = carpeta(m[1])
-            orig = archivo_original(c) if c and c.is_dir() else None
-            if not orig:
+            origs = archivos_originales(c) if c and c.is_dir() else []
+            try:
+                n = int(parse_qs(urlsplit(self.path).query).get("n", ["1"])[0])
+            except ValueError:
+                n = 1
+            if not origs or not 1 <= n <= len(origs):
                 return self._json(404, {"error": "No existe esa carta."})
+            orig = origs[n - 1]
             ctype = mimetypes.guess_type(orig.name)[0] or "application/octet-stream"
             self._send(200, orig.read_bytes(), ctype, {"Content-Disposition": "inline"})
         else:
@@ -345,18 +364,30 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):  # noqa: N802
         ruta = self._ruta()
         if ruta == "/api/cartas":
-            nombre = unquote(self.headers.get("X-Filename", ""))
-            ext = Path(nombre).suffix.lower()
             try:
                 n = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 n = 0
-            if ext not in EXTENSIONES:
+            # Bandeja: varios archivos en una sola petición. Cabecera X-Archivos = JSON
+            # [{"n": nombre, "t": bytes}, ...] y cuerpo = los archivos pegados en ese orden.
+            # Sin esa cabecera, un solo archivo (X-Filename), como siempre.
+            if self.headers.get("X-Archivos"):
+                try:
+                    lista = json.loads(unquote(self.headers["X-Archivos"]))
+                    tams = [int(a["t"]) for a in lista]
+                    nombres = [str(a["n"]) for a in lista]
+                except (ValueError, KeyError, TypeError):
+                    return self._json(400, {"error": "No entendí la lista de archivos."})
+            else:
+                tams, nombres = [n], [unquote(self.headers.get("X-Filename", ""))]
+            if not nombres or len(nombres) > MAX_ARCHIVOS:
+                return self._json(400, {"error": f"Una carta lleva de 1 a {MAX_ARCHIVOS} archivos."})
+            if any(Path(x).suffix.lower() not in EXTENSIONES for x in nombres):
                 return self._json(400, {"error": "Solo PDF o imagen (png, jpg, webp, gif)."})
-            if n <= 0 or n > MAX_BYTES:
-                return self._json(413, {"error": "El archivo está vacío o pasa de 25 MB."})
-            datos = self.rfile.read(n)
-            self._json(201, {"id": nueva_carta(nombre, datos)})
+            if any(x <= 0 or x > MAX_BYTES for x in tams) or sum(tams) != n or n > MAX_TOTAL:
+                return self._json(413, {"error": "Algún archivo está vacío o pasa de 25 MB (o todos juntos pasan de 100 MB)."})
+            datos = [self.rfile.read(x) for x in tams]
+            self._json(201, {"id": nueva_carta(list(zip(nombres, datos)))})
         elif m := re.fullmatch(r"/api/cartas/([^/]+)/chat", ruta):
             c = carpeta(m[1])
             if not c or not c.is_dir():

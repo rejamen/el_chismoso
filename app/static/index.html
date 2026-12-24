@@ -77,9 +77,11 @@
     letter-spacing: -.02em;
     text-wrap: balance;
   }
-  h1 em {
+  h1 em, h2 em {
     font-style: italic;
     color: var(--accent);
+  }
+  h1 em {
     text-decoration: underline wavy var(--mango);
     text-decoration-thickness: .08em;
     text-underline-offset: .14em;
@@ -178,19 +180,25 @@
   .urg { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .05rem .45rem;
     border-radius: 99px; color: #fff; white-space: nowrap; }
   .urg.alta { background: #c92a2a; } .urg.media { background: #d9890a; } .urg.baja { background: #2f9e44; }
+  .docs { font-size: .72rem; font-weight: 600; white-space: nowrap; color: var(--muted); margin-left: auto; flex: none;
+    padding: .05rem .5rem; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+  .docs.grupo { color: var(--accent); border-color: var(--accent); }
+  .det .docs { margin-left: 0; }
   .vacio { color: var(--muted); text-align: center; padding: 1rem 0; }
 
   /* Detalle */
   dialog { width: min(40rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); padding: 0; color: var(--ink);
-    background: var(--bg); border: 2px solid var(--line); border-radius: 14px; }
+    background: var(--bg); border: 2px solid var(--line); border-radius: 14px;
+    overflow-x: hidden; overscroll-behavior: contain; }
   dialog::backdrop { background: rgb(0 0 0 / .5); }
-  .det { padding: 1.2rem 1.25rem 1.5rem; display: grid; gap: 1rem; }
+  .det { padding: 1.2rem 1.25rem 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .det > * { min-width: 0; }
   .det h3 { margin: 0; font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; }
   .det h4 { margin: 0 0 .3rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
   .det ul, .det ol { margin: 0; padding-left: 1.2rem; }
   .det p { margin: 0; }
   .det pre { white-space: pre-wrap; font: inherit; margin: 0; padding: .8rem; background: var(--card);
-    border-radius: 10px; max-height: 22rem; overflow: auto; }
+    border-radius: 10px; max-height: 22rem; overflow: auto; overflow-wrap: anywhere; }
   .det .acc { display: flex; flex-wrap: wrap; gap: .5rem; }
   .btn { font: inherit; font-size: .9rem; padding: .4rem .9rem; border-radius: 99px; cursor: pointer; text-decoration: none;
     color: var(--ink); background: transparent; border: 1.5px solid var(--line); }
@@ -201,8 +209,8 @@
   .btn:disabled { opacity: .5; cursor: default; }
 
   /* Preguntas sobre una carta */
-  .hilo { display: grid; gap: .9rem; margin-bottom: .8rem; }
-  .par { display: grid; gap: .4rem; }
+  .hilo { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin-bottom: .8rem; }
+  .par { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
   .par p { margin: 0; padding: .55rem .8rem; border-radius: 12px; white-space: pre-wrap; max-width: 92%; overflow-wrap: anywhere; }
   .par .pregunta { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 3px; }
   .par .resp { justify-self: start; background: var(--card); border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
@@ -222,7 +230,7 @@
     border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; }
   .x svg { width: 1rem; height: 1rem; }
   .x:hover, .x:focus-visible { background: var(--accent); color: #fff; }
-  .hilo.largo { max-height: 28rem; overflow: auto; padding-right: .3rem; }
+  .hilo.largo { max-height: min(28rem, 45dvh); overflow-x: hidden; overflow-y: auto; padding-right: .3rem; }
   .citas { display: flex; flex-wrap: wrap; gap: .4rem; }
   .citas .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .preg-bar { display: flex; gap: .5rem; }
@@ -231,6 +239,54 @@
     padding: 0; cursor: pointer; text-decoration: underline; }
   .enlace:hover { color: var(--accent); }
   .tools h2 { margin: .5rem 0 0; }
+  .det h3, .carta .t, .carta .m, .carta .r { overflow-wrap: anywhere; }
+  .cab h3 { min-width: 0; }
+
+  /* Bandeja: los archivos de una carta antes de mandarla */
+  .bandeja { margin-top: 1rem; padding: 1rem; display: grid; gap: .8rem; background: var(--card);
+    border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 14px; }
+  .bandeja h3 { margin: 0; font-family: var(--serif); font-size: 1.2rem; }
+  .bandeja h3 span { color: var(--muted); font-size: .9rem; font-weight: 400; font-family: var(--sans); }
+  .band-ayuda { margin: 0; font-size: .85rem; color: var(--muted); }
+  .band-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .band-lista li { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+  .band-lista .num { flex: none; width: 1.4rem; text-align: center; font-family: var(--serif); font-weight: 800; color: var(--accent); }
+  .band-lista .mini { flex: none; width: 3rem; height: 3rem; border-radius: 8px; object-fit: cover; background: var(--bg);
+    border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); display: grid; place-items: center;
+    font-size: .7rem; font-weight: 700; color: var(--accent); }
+  .band-lista .nom { flex: 1; min-width: 0; font-size: .88rem; line-height: 1.25; }
+  .band-lista .nom b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: 600; overflow: hidden; overflow-wrap: anywhere; }
+  .band-lista .nom small { color: var(--muted); }
+  .band-lista .ico { flex: none; width: 2rem; height: 2rem; padding: 0; display: grid; place-items: center; cursor: pointer;
+    font: inherit; font-size: .95rem; color: var(--muted); background: transparent; border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+  .band-lista .ico:hover:not(:disabled), .band-lista .ico:focus-visible { color: var(--accent); border-color: var(--accent); }
+  .band-lista .ico:disabled { opacity: .3; cursor: default; }
+  .bandeja .acc .primario { flex: 1 1 auto; }
+
+  /* Móvil */
+  @media (max-width: 520px) {
+    main { padding: 1.5rem 1rem .5rem; gap: 1.6rem; }
+    .brand { flex-wrap: wrap; row-gap: .1rem; }
+    h2 { font-size: 1.3rem; }
+    dialog { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); border-radius: 12px; }
+    .det { padding: 1rem 1rem 1.25rem; }
+    .cab { margin: -1rem -1rem 0; padding: .8rem 1rem .5rem; }
+    .cab h3 { font-size: 1.15rem; }
+    .det .acc .btn { flex: 1 1 auto; text-align: center; }
+    .chat-form .acc { flex-direction: column; align-items: stretch; }
+    .chat-form .acc > .acc { flex-wrap: nowrap; }
+    .chat-form small { text-align: center; }
+    .band-lista li { gap: .4rem; }
+  }
+  /* Pantallas táctiles: objetivos de toque más grandes */
+  @media (pointer: coarse) {
+    .tag { padding: .35rem .75rem; }
+    .btn { padding: .6rem 1.05rem; }
+    .x { width: 2.6rem; height: 2.6rem; }
+    .band-lista .ico { width: 2.3rem; height: 2.3rem; }
+    .preg-bar input, .extra { padding: .7rem .85rem; }
+  }
 </style>
 </head>
 <body>
@@ -258,13 +314,23 @@
       <span class="env" aria-hidden="true">&#9993;&#65039;</span>
       <span class="big">Suelta aquí la carta</span>
       <span class="small">o toca para buscarla (PDF, foto o scan)</span>
-      <input type="file" id="file" accept="image/*,application/pdf">
+      <input type="file" id="file" accept="image/*,application/pdf" multiple>
     </label>
+    <div class="bandeja" id="bandeja" hidden>
+      <h3>Tu bandeja <span id="band-n"></span></h3>
+      <p class="band-ayuda">Todo lo de aquí cuenta como <b>una sola carta</b>, en este orden. Añade las páginas que falten y cuando estén todas, dale.</p>
+      <ol class="band-lista" id="band-lista"></ol>
+      <div class="acc">
+        <button class="btn" type="button" id="band-mas">+ Añadir otra</button>
+        <button class="btn primario" type="button" id="band-listo">Listo, chismosea</button>
+      </div>
+      <button class="enlace" type="button" id="band-vaciar">Vaciar la bandeja</button>
+    </div>
     <p class="reply" id="reply" role="status" aria-live="polite"></p>
   </section>
 
   <section id="biblioteca" hidden>
-    <h2>Ya lo sé todo, así que pregunta</h2>
+    <h2>Ya lo sé todo, así que <em>pregunta</em></h2>
     <div class="tools">
       <form class="preg-bar" id="preg-bar">
         <input type="text" id="preg" maxlength="2000" autocomplete="off" aria-label="Preguntar sobre todas las cartas"
@@ -272,7 +338,7 @@
         <button class="btn primario" type="submit">Preguntar</button>
       </form>
       <button class="enlace" type="button" id="ver-preg" hidden></button>
-      <h2>Busco por etiquetas en un dos por tres.</h2>
+      <h2>Busco por etiquetas en un <em>dos por tres</em>.</h2>
       <div class="tags" id="tags"></div>
     </div>
     <div class="lista" id="lista"></div>
@@ -340,25 +406,92 @@
 
   const decir = (txt, error = false) => { reply.textContent = txt; reply.classList.toggle("err", error); };
 
-  async function subir(f) {
-    if (!f) return;
-    decir(`Chismeando «${f.name}»…`);
+  // ---------- Bandeja ----------
+  // Los archivos que elijas (fotos de cada página, varios PDF…) esperan aquí. No se manda nada hasta
+  // "Listo, chismosea", y entonces todos cuentan como UNA misma carta, en el orden de la bandeja.
+  const MAX_ARCHIVOS = 20;
+  const bandeja = [];   // { file, url }
+  const bandejaEl = $("bandeja"), bandLista = $("band-lista"), bandListo = $("band-listo");
+  let subiendo = false;
+  const tam = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+
+  function pintarBandeja() {
+    bandejaEl.hidden = bandeja.length === 0;
+    $("band-n").textContent = `(${bandeja.length} ${bandeja.length === 1 ? "archivo" : "archivos"})`;
+    bandLista.replaceChildren(...bandeja.map((it, i) => el("li", {},
+      el("span", { className: "num", textContent: i + 1 }),
+      it.url ? el("img", { className: "mini", src: it.url, alt: "" }) : el("span", { className: "mini", textContent: "PDF" }),
+      el("span", { className: "nom" }, el("b", { textContent: it.file.name }), el("small", { textContent: tam(it.file.size) })),
+      el("button", { className: "ico", type: "button", title: "Subir", ariaLabel: "Subir un puesto", textContent: "↑", disabled: subiendo || i === 0, onclick: () => mover(i, -1) }),
+      el("button", { className: "ico", type: "button", title: "Bajar", ariaLabel: "Bajar un puesto", textContent: "↓", disabled: subiendo || i === bandeja.length - 1, onclick: () => mover(i, 1) }),
+      el("button", { className: "ico", type: "button", title: "Quitar", ariaLabel: "Quitar de la bandeja", textContent: "✕", disabled: subiendo, onclick: () => quitar(i) }))));
+    bandListo.disabled = $("band-mas").disabled = $("band-vaciar").disabled = subiendo;
+    bandListo.textContent = subiendo ? "Subiendo…" : "Listo, chismosea";
+  }
+  function mover(i, d) { [bandeja[i], bandeja[i + d]] = [bandeja[i + d], bandeja[i]]; pintarBandeja(); }
+  function quitar(i) { const [it] = bandeja.splice(i, 1); if (it.url) URL.revokeObjectURL(it.url); pintarBandeja(); }
+  function vaciarBandeja() { for (const it of bandeja.splice(0)) if (it.url) URL.revokeObjectURL(it.url); pintarBandeja(); }
+
+  function agregar(archivos) {
+    if (subiendo) return;
+    let rechazados = 0, sobran = 0;
+    for (const f of archivos) {
+      const ok = f.type.startsWith("image/") || f.type === "application/pdf" || /\.(pdf|png|jpe?g|webp|gif)$/i.test(f.name);
+      if (!ok) { rechazados++; continue; }
+      if (bandeja.length >= MAX_ARCHIVOS) { sobran++; continue; }
+      bandeja.push({ file: f, url: f.type.startsWith("image/") ? URL.createObjectURL(f) : "" });
+    }
+    pintarBandeja();
+    if (rechazados) decir("Eso no es PDF ni foto, lo dejé fuera.", true);
+    else if (sobran) decir(`La bandeja aguanta ${MAX_ARCHIVOS} archivos; el resto se quedó fuera.`, true);
+    else decir(bandeja.length ? "En la bandeja. Añade más páginas o dale a «Listo, chismosea»." : "");
+  }
+
+  // Las fotos del móvil pesan mucho: las achico antes de subirlas (sigue leyéndose perfecto).
+  async function aligerar(f) {
+    if (!f.type.startsWith("image/") || f.type === "image/gif" || f.size < 1.5 * 1048576) return f;
     try {
+      const bmp = await createImageBitmap(f);  // aplica la orientación de la foto
+      const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      const g = cv.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(bmp, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", .86));
+      if (!blob || blob.size >= f.size) return f;
+      return new File([blob], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch { return f; }
+  }
+
+  async function subir() {
+    if (!bandeja.length || subiendo) return;
+    subiendo = true; pintarBandeja();
+    decir(bandeja.length > 1 ? `Chismeando tus ${bandeja.length} archivos como una sola carta…` : `Chismeando «${bandeja[0].file.name}»…`);
+    try {
+      const fs = [];
+      for (const it of bandeja) fs.push(await aligerar(it.file));
       const r = await fetch("/api/cartas", {
         method: "POST",
-        headers: { "X-Filename": encodeURIComponent(f.name) },
-        body: f
+        headers: { "X-Archivos": encodeURIComponent(JSON.stringify(fs.map(f => ({ n: f.name, t: f.size })))) },
+        body: new Blob(fs)
       });
       const d = await r.json();
-      if (!r.ok) return decir(d.error || "No pude recibirla.", true);
+      if (!r.ok) { decir(d.error || "No pude recibirla.", true); return; }  // la bandeja se queda para reintentar
+      vaciarBandeja();
       decir("Recibida. Dame unos segundos que la estoy leyendo.");
       cargar();
     } catch { decir("Se cortó la conexión con El Chismoso.", true); }
+    finally { subiendo = false; pintarBandeja(); }
   }
-  file.addEventListener("change", () => { subir(file.files[0]); file.value = ""; });
+  file.addEventListener("change", () => { agregar([...file.files]); file.value = ""; });
   ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", e => subir(e.dataTransfer.files[0]));
+  drop.addEventListener("drop", e => agregar([...e.dataTransfer.files]));
+  $("band-mas").addEventListener("click", () => file.click());
+  $("band-vaciar").addEventListener("click", () => { vaciarBandeja(); decir(""); });
+  bandListo.addEventListener("click", subir);
+  addEventListener("beforeunload", e => { if (bandeja.length) e.preventDefault(); });
 
   async function cargar() {
     clearTimeout(estado.timer);
@@ -384,6 +517,14 @@
     $("lista").replaceChildren(...vis.map(tarjeta));
   }
 
+  // Un documento suelto (📄) o un grupo de varios archivos que forman una sola carta (📑 N)
+  function insignia(archivos) {
+    const n = (archivos || []).length;
+    return el("span", { className: "docs" + (n > 1 ? " grupo" : ""),
+      title: n > 1 ? `Una carta hecha de ${n} archivos` : "Un solo documento",
+      textContent: n > 1 ? `📑 ${n} archivos` : "📄 1 documento" });
+  }
+
   function tarjeta(c) {
     const listo = c.estado === "listo";
     const sub = listo ? [c.remitente, c.fecha_carta].filter(Boolean).join(" · ")
@@ -391,7 +532,8 @@
       : c.estado === "procesando" ? "Chismeando…" : "En la cola…";
     return el("button", { className: "carta", type: "button", onclick: () => abrir(c.id) },
       el("div", { className: "t" }, c.titulo || c.nombre,
-        c.urgencia ? el("span", { className: "urg " + c.urgencia, textContent: c.urgencia }) : null),
+        c.urgencia ? el("span", { className: "urg " + c.urgencia, textContent: c.urgencia }) : null,
+        insignia(c.archivos)),
       el("div", { className: "m", textContent: sub }),
       listo ? el("p", { className: "r", textContent: c.resumen }) : null,
       el("div", { className: "tags" }, c.etiquetas.map(t => el("span", { className: "tag", textContent: "#" + t }))));
@@ -530,7 +672,9 @@
     const c = await (await fetch("/api/cartas/" + id)).json();
     const r = c.resultado;
     const acciones = el("div", { className: "acc" },
-      el("a", { className: "btn", href: `/api/cartas/${id}/original`, target: "_blank", textContent: "Ver original" }),
+      ...(c.archivos.length > 1 ? c.archivos.map((nombre, i) => el("a", { className: "btn", href: `/api/cartas/${id}/original?n=${i + 1}`,
+        target: "_blank", title: nombre, textContent: `Original ${i + 1}` }))
+        : [el("a", { className: "btn", href: `/api/cartas/${id}/original`, target: "_blank", textContent: "Ver original" })]),
       c.estado === "error" ? el("button", { className: "btn", type: "button", textContent: "Reintentar",
         onclick: async () => { await fetch(`/api/cartas/${id}/reintentar`, { method: "POST" }); dlg.close(); cargar(); } }) : null,
       el("button", { className: "btn peligro", type: "button", textContent: "Borrar",
@@ -543,6 +687,7 @@
       el("h3", { textContent: r.titulo }),
       el("div", { className: "m", style: "color:var(--muted);font-size:.85rem",
         textContent: [r.remitente, r.tipo, r.fecha_carta].filter(Boolean).join(" · ") }),
+      el("div", { className: "tags" }, insignia(c.archivos)),
       el("div", { className: "tags" }, r.urgencia ? el("span", { className: "urg " + r.urgencia, textContent: "urgencia " + r.urgencia }) : null,
         r.etiquetas.map(t => el("span", { className: "tag", textContent: "#" + t }))),
       seccion("En corto", el("p", { textContent: r.resumen })),

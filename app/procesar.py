@@ -66,43 +66,65 @@ MAX_PAGINAS = 20
 MIN_CARACTERES_TEXTO = 80  # menos que esto en un PDF = es un escaneo, no tiene texto real
 
 
-def paginas_como_imagen(carpeta: Path, archivo: str):
+def paginas_como_imagen(carpeta: Path, archivo: str, prefijo: str = "pagina"):
     """Si el PDF es un escaneo (sin texto), lo convierte a imagenes de pagina.
 
     Claude lee mucho mejor las imagenes que un PDF que es solo imagen: en las
     pruebas, el mismo escaneo como JPG salia completo y como PDF salia
     'cortado'. Devuelve la lista de imagenes, o None si no hace falta.
+    Si las imagenes ya existen (ya se convirtio antes) las reutiliza.
     """
     if not archivo.lower().endswith(".pdf"):
         return None
     pdf = carpeta / archivo
+    hechas = sorted(p.name for p in carpeta.glob(f"{prefijo}-*.png"))
+    if hechas:
+        return hechas
     try:
         texto = subprocess.run(["pdftotext", "-l", "3", str(pdf), "-"], capture_output=True,
                                text=True, timeout=60).stdout
         if len(texto.strip()) >= MIN_CARACTERES_TEXTO:
             return None
-        pref = carpeta / "pagina"
-        subprocess.run(["pdftoppm", "-png", "-r", "150", "-gray", "-l", str(MAX_PAGINAS), str(pdf), str(pref)],
+        subprocess.run(["pdftoppm", "-png", "-r", "150", "-gray", "-l", str(MAX_PAGINAS), str(pdf), str(carpeta / prefijo)],
                        capture_output=True, timeout=180, check=True)
     except (OSError, subprocess.SubprocessError):
         return None  # sin poppler o PDF raro: se intenta leer el PDF tal cual
-    paginas = sorted(p.name for p in carpeta.glob("pagina-*.png"))
-    return paginas or None
+    return sorted(p.name for p in carpeta.glob(f"{prefijo}-*.png")) or None
 
 
-def procesar(carpeta: Path, archivo: str, etiquetas_existentes: list) -> dict:
-    paginas = paginas_como_imagen(carpeta, archivo)
-    if paginas:
-        prompt = (
-            "Procesa la carta siguiendo tus reglas. Es un escaneo: sus páginas están como imágenes, "
-            "léelas todas en este orden: " + ", ".join(paginas) + "."
-        )
-    else:
-        prompt = f"Procesa la carta del archivo «{archivo}» de esta carpeta siguiendo tus reglas."
+def describir_archivos(carpeta: Path, archivos: list) -> tuple:
+    """Cuenta a Claude que archivos forman la carta y como leerlos.
+    Devuelve (texto, cuantas_lecturas). Una carta puede llegar en varios archivos
+    (la bandeja): fotos de cada pagina, varios PDF... todos son UNA misma carta."""
+    varios = len(archivos) > 1
+    partes, lecturas = [], 0
+    for i, a in enumerate(archivos, 1):
+        paginas = paginas_como_imagen(carpeta, a, f"pagina{i:02d}" if varios else "pagina")
+        if paginas:
+            lecturas += len(paginas)
+            partes.append(f"«{a}» es un escaneo; sus páginas están como imágenes, léelas todas en este orden: "
+                          + ", ".join(paginas))
+        else:
+            lecturas += 1
+            partes.append(f"«{a}»")
+    if not varios:
+        return (partes[0] if lecturas > 1 or "escaneo" in partes[0] else f"el archivo {partes[0]}"), lecturas
+    texto = (f"Esta carta llegó en {len(archivos)} archivos. Son partes de UNA misma carta, "
+             "en este orden (no son cartas distintas):\n")
+    texto += "\n".join(f"{i}. {p}" for i, p in enumerate(partes, 1))
+    return texto, lecturas
+
+
+def _turnos(lecturas: int) -> int:
+    return min(40, max(10, 2 * lecturas))
+
+
+def procesar(carpeta: Path, archivos: list, etiquetas_existentes: list) -> dict:
+    texto, lecturas = describir_archivos(carpeta, archivos)
+    prompt = f"Procesa la carta de esta carpeta siguiendo tus reglas. Archivos: {texto}"
     if etiquetas_existentes:
         prompt += "\nEtiquetas que ya existen (reutilízalas si encajan): " + ", ".join(etiquetas_existentes) + "."
-
-    return _llamar_claude(prompt, carpeta, ESQUEMA)
+    return _llamar_claude(prompt, carpeta, ESQUEMA, max_turnos=_turnos(lecturas))
 
 
 ESQUEMA_RESPUESTA = {
@@ -117,12 +139,9 @@ ESQUEMA_RESPUESTA = {
 MAX_HISTORIAL = 10  # ultimas preguntas que se le recuerdan a Claude
 
 
-def preguntar(carpeta: Path, archivo: str, historial: list, pregunta: str) -> str:
+def preguntar(carpeta: Path, archivos: list, historial: list, pregunta: str) -> str:
     """Responde una pregunta de la persona sobre una carta ya analizada."""
-    paginas = sorted(p.name for p in carpeta.glob("pagina-*.png"))
-    donde = f"el archivo «{archivo}»"
-    if paginas:
-        donde += " (es un escaneo; sus páginas como imagen son: " + ", ".join(paginas) + ")"
+    donde, lecturas = describir_archivos(carpeta, archivos)
     # Las instrucciones de fondo (de donde sacar la respuesta, tono, seguridad) viven
     # en reglas/preguntas.md; aqui solo va lo que cambia en cada pregunta.
     prompt = f"La persona quiere saber más sobre la carta de esta carpeta: {donde}."
@@ -132,7 +151,7 @@ def preguntar(carpeta: Path, archivo: str, historial: list, pregunta: str) -> st
         for h in previas:
             prompt += f"\nPersona: {h['pregunta']}\nTú: {h['respuesta']}"
     prompt += f"\n\nPregunta nueva de la persona: {pregunta}"
-    datos = _llamar_claude(prompt, carpeta, ESQUEMA_RESPUESTA, REGLAS_PREGUNTAS)
+    datos = _llamar_claude(prompt, carpeta, ESQUEMA_RESPUESTA, REGLAS_PREGUNTAS, _turnos(lecturas))
     respuesta = str(datos.get("respuesta", "")).strip()
     if not respuesta:
         raise ErrorProcesando("Claude no escribió ninguna respuesta.")
