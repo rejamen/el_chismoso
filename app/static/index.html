@@ -207,7 +207,8 @@
   /* Confirmation dialog (replaces the browser's confirm()) */
   dialog.confirm { width: min(24rem, calc(100vw - 2rem)); }
   .confirm-body { padding: 1.4rem 1.25rem 1.25rem; display: grid; gap: 1.1rem; }
-  .confirm-icon { font-size: 2rem; line-height: 1; }
+  .confirm-head { display: flex; align-items: center; gap: .6rem; }
+  .confirm-icon { flex: none; font-size: 1.6rem; line-height: 1; }
   .confirm-title { margin: 0; font-family: var(--serif); font-size: 1.35rem; line-height: 1.2; }
   .confirm-text { margin: 0; color: var(--muted); }
   .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
@@ -510,8 +511,9 @@
     const cancel = el("button", { className: "btn", type: "button", textContent: "Mejor no", onclick: () => done(false) });
     const ok = el("button", { className: "btn " + (danger ? "danger-fill" : "primary"), type: "button", textContent: accept, onclick: () => done(true) });
     dlg.replaceChildren(el("div", { className: "confirm-body" },
-      icon ? el("div", { className: "confirm-icon", ariaHidden: "true", textContent: icon }) : null,
-      el("h3", { className: "confirm-title", textContent: title }),
+      el("div", { className: "confirm-head" },
+        icon ? el("span", { className: "confirm-icon", ariaHidden: "true", textContent: icon }) : null,
+        el("h3", { className: "confirm-title", textContent: title })),
       text ? el("p", { className: "confirm-text", textContent: text }) : null,
       el("div", { className: "confirm-actions" }, cancel, ok)));
     dlg.onclose = () => resolve(answer);   // also covers Esc
@@ -994,8 +996,9 @@
         }
       });
       dlg.replaceChildren(el("div", { className: "confirm-body" },
-        el("div", { className: "confirm-icon", ariaHidden: "true", textContent: "🏷️" }),
-        el("h3", { className: "confirm-title", textContent: "Agregar etiqueta" }),
+        el("div", { className: "confirm-head" },
+          el("span", { className: "confirm-icon", ariaHidden: "true", textContent: "🏷️" }),
+          el("h3", { className: "confirm-title", textContent: "Agregar etiqueta" })),
         el("p", { className: "confirm-text", textContent: "Escribe una nueva o elige una que ya exista, y la reutilizas en otras cartas." }),
         input, menu, error,
         el("div", { className: "confirm-actions" }, cancel, ok)));
