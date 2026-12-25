@@ -51,7 +51,8 @@ def main() -> None:
             "deadlines": [{"date": f"{deadline:%Y-%m-%d}", "description": "Pagar"}],
             "amounts": [{"amount": amount, "description": "Importe"}],
             "actions": ["Pagar a tiempo."],
-            "tags": sorted({tag_sender, tag_topic, rng.choice(["importante", "casa", "dinero", "salud", "trabajo"])}),
+            "tags": sorted({tag_sender, tag_topic, rng.choice(["importante", "casa", "dinero", "salud", "trabajo"]),
+                            f"asunto-{rng.randrange(150)}"}),   # lots of different tags, to test the tag search
             "translation": "Traducción inventada. " * 20,
         }, ensure_ascii=False, indent=2))
         (folder / "original.pdf").write_bytes(b"%PDF-1.4 dummy\n")

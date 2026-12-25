@@ -45,8 +45,11 @@ preguntarle por **todas a la vez** desde la barra de la biblioteca, en la
 portada: "¿tengo algún plazo del Finanzamt este mes?", "¿cuánto tengo que pagar
 antes de que acabe el año?", "¿ya puedo tirar las más viejas?". Puedes nombrar
 etiquetas (`#finanzamt`) para acotar. La respuesta sale en un panel, con enlaces
-a las cartas que usó, y tus preguntas anteriores quedan guardadas. Las etiquetas
-de debajo siguen sirviendo para filtrar la lista de cartas.
+a las cartas que usó, y tus preguntas anteriores quedan guardadas. Para filtrar la
+lista hay un **buscador de etiquetas**: escribes unas letras, te sugiere las que
+coinciden (con cuántas cartas tiene cada una) y eliges con el ratón o con las
+flechas y Enter. Debajo quedan, como botones rápidos, las 8 etiquetas más usadas,
+así que la lista de etiquetas puede crecer sin estorbar.
 
 Para que la portada siga rápida con cientos o miles de cartas, la lista se carga
 **de 5 en 5**: salen las 5 más recientes y un botón "Mostrar 5 más" trae las
@@ -287,7 +290,8 @@ queda en tu máquina.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| `GET` | `/api/letters` | Una página de la biblioteca, la más reciente primero. Parámetros: `limit` (por defecto 20, máximo 100), `offset` y `tag` (filtra sobre todas las cartas). Responde `{"items": [...], "total": coinciden con el filtro, "all": todas, "tags": [...todas las etiquetas], "pending": cartas en proceso}` |
+| `GET` | `/api/letters` | Una página de la biblioteca, la más reciente primero. Parámetros: `limit` (por defecto 20, máximo 100), `offset` y `tag` (filtra sobre todas las cartas). Responde `{"items": [...], "total": coinciden con el filtro, "all": todas, "tags": [las 8 más usadas, como {"tag", "count"}], "pending": cartas en proceso}` |
+| `GET` | `/api/tags` | Busca etiquetas. Parámetros: `q` (texto a buscar; vacío = las más usadas) y `limit` (por defecto 12, máximo 50). Responde `[{"tag": ..., "count": ...}]` |
 | `POST` | `/api/letters` | Sube una carta. Un archivo: cuerpo = archivo y cabecera `X-Filename`. Varios (la bandeja): cabecera `X-Files` (JSON `[{"name": nombre, "size": bytes}]`, URL-encoded) y cuerpo = los archivos pegados en ese orden |
 | `GET` | `/api/letters/<id>` | Detalle y resultado |
 | `GET` | `/api/letters/<id>/original` | El archivo original (`?n=2` para el segundo, si la carta llegó en varios) |

@@ -186,6 +186,16 @@
     padding: .05rem .5rem; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); }
   .doc-badge.group { color: var(--accent); border-color: var(--accent); }
   .sheet .doc-badge { margin-left: 0; }
+  .tag-box { position: relative; }
+  .tag-menu { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: .3rem 0 0; padding: .3rem; list-style: none;
+    max-height: 15rem; overflow-y: auto; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px;
+    box-shadow: 0 6px 18px rgb(0 0 0 / .18); }
+  .tag-menu li { display: flex; justify-content: space-between; gap: .8rem; padding: .4rem .6rem; border-radius: 7px; cursor: pointer;
+    overflow-wrap: anywhere; }
+  .tag-menu li small { color: var(--muted); white-space: nowrap; }
+  .tag-menu li[aria-selected="true"], .tag-menu li:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .tag-menu li.none { color: var(--muted); cursor: default; }
+  .tag-menu li.none:hover { background: none; }
   .btn.more { display: block; margin: 1rem auto 0; }
   .empty { color: var(--muted); text-align: center; padding: 1rem 0; }
 
@@ -384,6 +394,11 @@
       </form>
       <button class="link-btn" type="button" id="see-questions" hidden></button>
       <h2>Busco por etiquetas en un <em>dos por tres</em>.</h2>
+      <div class="tag-box">
+        <input type="text" id="tag-input" role="combobox" aria-expanded="false" aria-controls="tag-menu" aria-autocomplete="list"
+          autocomplete="off" maxlength="60" placeholder="Buscar etiqueta…" aria-label="Buscar una etiqueta">
+        <ul class="tag-menu" id="tag-menu" role="listbox" hidden></ul>
+      </div>
       <div class="tags" id="tags"></div>
     </div>
     <div class="letter-list" id="letter-list"></div>
@@ -477,6 +492,7 @@
   // The library loads PAGE_SIZE letters at a time (so the home page stays fast with thousands of letters).
   // Tag filtering and the questions always work on ALL the letters: the server does the filtering.
   const PAGE_SIZE = 5;
+  // state.tags: the most used tags, [{tag, count}]
   const state = { letters: [], total: 0, all: 0, tags: [], tag: "", shown: PAGE_SIZE, timer: null };
   const URGENCY_LABEL = { high: "alta", medium: "media", low: "baja" };  // what the person reads
 
@@ -601,14 +617,57 @@
     else if (reply.textContent.startsWith("Recibida")) say("Listo, ya me enteré de todo. Mírala abajo.");
   }
 
+  function chooseTag(tag) {
+    state.tag = tag; state.shown = PAGE_SIZE;
+    $("tag-input").value = ""; closeTagMenu();
+    loadLetters();
+  }
+
+  // Tag search: a box that suggests tags as you type (the server does the searching).
+  const tagInput = $("tag-input"), tagMenu = $("tag-menu");
+  let tagOptions = [], tagActive = -1, tagTimer = null, tagSeq = 0;
+  function closeTagMenu() { tagMenu.hidden = true; tagInput.setAttribute("aria-expanded", "false"); tagActive = -1; tagInput.removeAttribute("aria-activedescendant"); }
+  function paintTagMenu() {
+    tagMenu.replaceChildren(...(tagOptions.length ? tagOptions.map((o, i) => el("li", {
+      id: "tag-opt-" + i, role: "option", ariaSelected: String(i === tagActive),
+      onmousedown: e => { e.preventDefault(); chooseTag(o.tag); }   // mousedown: before the input loses focus
+    }, el("span", { textContent: "#" + o.tag }), el("small", { textContent: String(o.count) })))
+      : [el("li", { className: "none", role: "option", textContent: "Ninguna etiqueta así" })]));
+    tagMenu.hidden = false; tagInput.setAttribute("aria-expanded", "true");
+    if (tagActive >= 0) { tagInput.setAttribute("aria-activedescendant", "tag-opt-" + tagActive); $("tag-opt-" + tagActive).scrollIntoView({ block: "nearest" }); }
+  }
+  async function searchTags() {
+    const mine = ++tagSeq;
+    let found;
+    try { found = await (await fetch("/api/tags?q=" + encodeURIComponent(tagInput.value))).json(); } catch { return; }
+    if (mine !== tagSeq) return;   // a newer search is on its way
+    tagOptions = found; tagActive = found.length && tagInput.value.trim() ? 0 : -1;
+    paintTagMenu();
+  }
+  tagInput.addEventListener("input", () => { clearTimeout(tagTimer); tagTimer = setTimeout(searchTags, 150); });
+  tagInput.addEventListener("focus", searchTags);
+  tagInput.addEventListener("blur", () => { tagSeq++; closeTagMenu(); });
+  tagInput.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeTagMenu(); return; }
+    if (e.key === "Enter") { e.preventDefault(); if (!tagMenu.hidden && tagOptions[tagActive]) chooseTag(tagOptions[tagActive].tag); return; }
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && tagOptions.length) {
+      e.preventDefault();
+      if (tagMenu.hidden) return searchTags();
+      tagActive = (tagActive + (e.key === "ArrowDown" ? 1 : -1) + tagOptions.length) % tagOptions.length;
+      paintTagMenu();
+    }
+  });
+
   function renderLibrary() {
     $("library").hidden = state.all === 0;
     $("skills").hidden = state.all > 0;
-    if (state.tag && !state.tags.includes(state.tag)) { state.tag = ""; state.shown = PAGE_SIZE; return loadLetters(); }
-    $("tags").replaceChildren(...state.tags.map(t => el("button", {
-      className: "tag" + (t === state.tag ? " on" : ""), type: "button", textContent: "#" + t,
-      onclick: () => { state.tag = state.tag === t ? "" : t; state.shown = PAGE_SIZE; loadLetters(); }
-    })));
+    // Quick buttons: the most used tags. The chosen one (even if it is not among them) shows first, with an ✕ to remove it.
+    const quick = state.tags.map(x => x.tag).filter(t => t !== state.tag);
+    $("tags").replaceChildren(...[
+      state.tag ? el("button", { className: "tag on", type: "button", title: "Quitar el filtro", ariaLabel: `Quitar el filtro #${state.tag}`,
+        textContent: `#${state.tag} ✕`, onclick: () => chooseTag("") }) : null,
+      ...quick.map(t => el("button", { className: "tag", type: "button", textContent: "#" + t, onclick: () => chooseTag(t) }))
+    ].filter(Boolean));   // replaceChildren turns null into the text "null"
     $("no-match").hidden = state.letters.length > 0 || state.all === 0;
     $("letter-list").replaceChildren(...state.letters.map(letterCard));
     const left = state.total - state.letters.length;

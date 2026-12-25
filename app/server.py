@@ -133,6 +133,26 @@ def list_summaries() -> list:
     return out
 
 
+POPULAR_TAGS = 8   # tags sent with every page of the library (the most used ones)
+
+
+def tag_counts(summaries: list) -> list:
+    """[(tag, number of letters)], the most used first (ties: alphabetical)."""
+    counts: dict = {}
+    for c in summaries:
+        for tag in c["tags"]:
+            counts[tag] = counts.get(tag, 0) + 1
+    return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+
+def search_tags(query: str, limit: int) -> list:
+    """Tags that contain the query (the ones that start with it first), as {"tag", "count"}."""
+    query = query.strip().lstrip("#").lower()
+    found = [(tag, n) for tag, n in tag_counts(list_summaries()) if query in tag]
+    found.sort(key=lambda kv: not kv[0].startswith(query))   # stable: keeps the usage order inside each group
+    return [{"tag": tag, "count": n} for tag, n in found[:limit]]
+
+
 def letters_page(limit: int, offset: int, tag: str) -> dict:
     """One page of the library. Filtering by tag applies to ALL the letters, not just the visible ones."""
     everything = list_summaries()
@@ -141,7 +161,7 @@ def letters_page(limit: int, offset: int, tag: str) -> dict:
         "items": matching[offset:offset + limit],
         "total": len(matching),                       # letters that match the tag filter
         "all": len(everything),                       # every letter in the library
-        "tags": sorted({t for c in everything for t in c["tags"]}),
+        "tags": [{"tag": tag, "count": n} for tag, n in tag_counts(everything)[:POPULAR_TAGS]],   # the most used
         "pending": sum(c["status"] in ("queued", "processing") for c in everything),
     }
 
@@ -379,6 +399,13 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     return default
             self._json(200, letters_page(number("limit", 20, 100), number("offset", 0, 10**9), q.get("tag", [""])[0]))
+        elif route == "/api/tags":
+            q = parse_qs(urlsplit(self.path).query)
+            try:
+                limit = min(max(int(q.get("limit", ["12"])[0]), 1), 50)
+            except ValueError:
+                limit = 12
+            self._json(200, search_tags(q.get("q", [""])[0], limit))
         elif m := re.fullmatch(r"/api/letters/([^/]+)", route):
             folder = letter_dir(m[1])
             if not folder or not folder.is_dir():
