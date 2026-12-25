@@ -55,6 +55,8 @@
   /* Cabecera */
   .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; letter-spacing: .01em; }
   .brand svg { width: 2.4rem; height: 2.4rem; flex: none; }
+  .brand a.inicio { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
+  .vista { display: flex; flex-direction: column; gap: 2rem; }
   .chip {
     margin-left: auto;
     font-size: .8rem;
@@ -264,6 +266,34 @@
   .band-lista .ico:disabled { opacity: .3; cursor: default; }
   .bandeja .acc .primario { flex: 1 1 auto; }
 
+  /* Carta en su propia página */
+  .det.pagina { padding: 0; }
+  .barra-carta { display: flex; }
+
+  /* Espera: el sobre con los ojos que miran */
+  .espera { min-height: 62dvh; display: grid; align-content: center; justify-items: center; gap: .9rem; text-align: center; padding: 1rem 0 2rem; }
+  .sobre-grande { width: min(58vw, 11rem); height: auto; animation: bamboleo 2.6s ease-in-out infinite; transform-origin: 50% 80%; }
+  .sobre-grande .pupil { transition: transform .3s ease; }
+  @keyframes bamboleo { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .espera h2 { margin: .4rem 0 0; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.1; outline: none; }
+  .puntos i { font-style: normal; animation: punto 1.4s ease-in-out infinite; }
+  .puntos i:nth-child(2) { animation-delay: .2s; }
+  .puntos i:nth-child(3) { animation-delay: .4s; }
+  @keyframes punto { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
+  .espera-frase { margin: 0; min-height: 3em; color: var(--muted); font-size: 1.05rem; max-width: 24rem; }
+  .espera-estado { margin: 0; font-size: .85rem; color: var(--accent); font-weight: 600; min-height: 1.4em; }
+  .espera .acc { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .espera .enlace { align-self: center; margin-top: .6rem; }
+  /* En la espera solo se ve el sobre y el texto: sin cabecera, ni pie, ni enlaces */
+  body.espera-sola .brand, body.espera-sola footer, body.espera-sola .espera-estado,
+  body.espera-sola #espera-volver { display: none; }
+  body.espera-sola main { justify-content: center; padding-top: 1rem; }
+  body.espera-sola .espera { min-height: calc(100dvh - 4rem); }
+  @media (prefers-reduced-motion: reduce) {
+    .sobre-grande { animation: none; }
+    .puntos i { animation: none; opacity: 1; }
+  }
+
   /* Móvil */
   @media (max-width: 520px) {
     main { padding: 1.5rem 1rem .5rem; gap: 1.6rem; }
@@ -292,6 +322,7 @@
 <body>
 <main>
   <header class="brand">
+    <a class="inicio" href="#/" title="Ir al inicio">
     <svg viewBox="0 0 64 64" aria-hidden="true">
       <rect x="4" y="12" width="56" height="42" rx="7" fill="#e4572e"/>
       <path d="M4 20 L32 40 L60 20" fill="none" stroke="#22201a" stroke-width="2.5" stroke-linejoin="round" opacity=".35"/>
@@ -301,9 +332,11 @@
       <circle class="pupil" id="pr" cx="42" cy="28" r="4.2" fill="#22201a"/>
     </svg>
     <span>El Chismoso</span>
+    </a>
     <span class="chip"><span class="dot"></span><b>De guardia</b> hace {{UPTIME}}</span>
   </header>
 
+  <div class="vista" id="v-inicio">
   <section>
     <h1>Dame esa carta, que yo me <em>entero</em> de todo.</h1>
     <p class="sub" id="sub" title="Toca para otra">Del alemán al cubano, sin pasar por la vergüenza.</p>
@@ -350,13 +383,35 @@
     <li><span class="n">2.</span><span><b>Te canto lo importante.</b> <small>Plazos, montos y quién te quiere cobrar.</small></span></li>
     <li><span class="n">3.</span><span><b>La dejo etiquetada.</b> <small>Para que no se pierda en el fondo del cajón.</small></span></li>
   </ol>
+  </div>
+
+  <!-- Espera: mientras Claude lee la carta. Cuando termina, te lleva a ella. -->
+  <div class="vista" id="v-espera" hidden>
+    <section class="espera">
+      <svg class="sobre-grande" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="4" y="12" width="56" height="42" rx="7" fill="#e4572e"/>
+        <path d="M4 20 L32 40 L60 20" fill="none" stroke="#22201a" stroke-width="2.5" stroke-linejoin="round" opacity=".35"/>
+        <circle cx="22" cy="28" r="9.5" fill="#fff"/>
+        <circle cx="42" cy="28" r="9.5" fill="#fff"/>
+        <circle class="pupil" id="pl2" cx="22" cy="28" r="4.2" fill="#22201a"/>
+        <circle class="pupil" id="pr2" cx="42" cy="28" r="4.2" fill="#22201a"/>
+      </svg>
+      <h2 id="espera-t" tabindex="-1" role="status">Chismoseando<span class="puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
+      <p class="espera-frase" id="espera-frase"></p>
+      <p class="espera-estado" id="espera-estado"></p>
+      <div class="acc" id="espera-acc" hidden></div>
+      <button class="enlace" type="button" id="espera-volver">Volver al inicio (la carta te espera en la lista)</button>
+    </section>
+  </div>
+
+  <!-- Carta abierta, en su propia página -->
+  <div class="vista" id="v-carta" hidden></div>
 </main>
 
 <footer>
   chismeando desde <code>{{HOSTNAME}}</code> &middot; lo que se cuenta aquí no sale de casa
 </footer>
 
-<dialog id="det"></dialog>
 <dialog id="memdlg"></dialog>
 
 <script>
@@ -380,8 +435,11 @@
   // Ojos que siguen el cursor (o el dedo)
   const pupilas = [
     [document.getElementById("pl"), 22, 28],
-    [document.getElementById("pr"), 42, 28]
+    [document.getElementById("pr"), 42, 28],
+    [document.getElementById("pl2"), 22, 28],   // los del sobre grande de la pantalla de espera
+    [document.getElementById("pr2"), 42, 28]
   ];
+  let ultimoPuntero = 0;
   const mirar = (x, y) => {
     for (const [el, cx, cy] of pupilas) {
       const r = el.ownerSVGElement.getBoundingClientRect();
@@ -392,7 +450,7 @@
       el.style.transform = `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px)`;
     }
   };
-  addEventListener("pointermove", e => mirar(e.clientX, e.clientY));
+  addEventListener("pointermove", e => { ultimoPuntero = Date.now(); mirar(e.clientX, e.clientY); });
 
   // ---------- Cartas ----------
   const $ = id => document.getElementById(id);
@@ -480,7 +538,7 @@
       if (!r.ok) { decir(d.error || "No pude recibirla.", true); return; }  // la bandeja se queda para reintentar
       vaciarBandeja();
       decir("Recibida. Dame unos segundos que la estoy leyendo.");
-      cargar();
+      location.hash = "#/chismoseando/" + d.id;  // pantalla de espera; al terminar te lleva a la carta
     } catch { decir("Se cortó la conexión con El Chismoso.", true); }
     finally { subiendo = false; pintarBandeja(); }
   }
@@ -615,13 +673,13 @@
   }
 
   // Chat de una carta, dentro de su detalle
-  function chatDe(id, dlg) {
+  function chatDe(id) {
     const { nodo, refrescar } = crearChat({
-      url: `/api/cartas/${id}/chat`, activo: () => dlg.open && dlg.dataset.id === id,
+      url: `/api/cartas/${id}/chat`, activo: () => ruta.vista === "carta" && ruta.id === id,
       titulo: "Pregúntale más al Chismoso",
       placeholder: "Pregúntale algo sobre esta carta… (ej. ¿qué pasa si no pago a tiempo?)"
     });
-    // El diálogo aún se está armando (no está abierto ni tiene su id): cargar el historial justo después.
+    // La página aún se está armando: cargar el historial justo después.
     setTimeout(() => refrescar(false), 0);
     return nodo;
   }
@@ -667,22 +725,157 @@
   const seccion = (titulo, nodo) => nodo ? el("div", {}, el("h4", { textContent: titulo }), nodo) : null;
   const lista = (items, tag = "ul") => items && items.length ? el(tag, {}, items.map(i => el("li", { textContent: i }))) : null;
 
-  async function abrir(id) {
-    const dlg = $("det");
-    const c = await (await fetch("/api/cartas/" + id)).json();
-    const r = c.resultado;
+  // ---------- Páginas ----------
+  // La dirección dice dónde estás (así funcionan el botón Atrás y los enlaces):
+  //   #/                    inicio (la lista de cartas)
+  //   #/chismoseando/<id>   espera mientras Claude lee la carta; al terminar salta a la carta
+  //   #/carta/<id>          la carta, en su propia página
+  const abrir = id => { location.hash = "#/carta/" + id; };
+  const VISTAS = ["v-inicio", "v-espera", "v-carta"];
+  const verVista = v => { for (const n of VISTAS) $(n).hidden = n !== v; document.body.classList.toggle("espera-sola", v === "v-espera"); };
+  let ruta = { vista: "inicio", id: "" }, nav = 0, scrollInicio = 0, dentro = false;
+  history.scrollRestoration = "manual";
+
+  const leerRuta = () => {
+    const m = location.hash.match(/^#\/(carta|chismoseando)\/([\w-]+)$/);
+    return m ? { vista: m[1], id: m[2] } : { vista: "inicio", id: "" };
+  };
+  // "Volver": hacia atrás si venimos de otra página de esta app; si no (enlace directo), al inicio.
+  const volver = () => { if (dentro) history.back(); else location.hash = "#/"; };
+
+  async function navegar() {
+    const mi = ++nav, previa = ruta.vista;
+    if (previa === "inicio") scrollInicio = scrollY;
+    ruta = leerRuta();
+    if (memdlg.open) memdlg.close();
+    if (ruta.vista === "chismoseando") vistaEspera(ruta.id, mi);
+    else if (ruta.vista === "carta") await vistaCarta(ruta.id, mi);
+    else {
+      document.title = "El Chismoso";
+      verVista("v-inicio");
+      scrollTo(0, scrollInicio);
+      cargar();
+    }
+  }
+  addEventListener("hashchange", () => { dentro = true; navegar(); });
+
+  // ----- Espera -----
+  const CHISMES = [
+    "Abriendo el sobre con mucho disimulo…",
+    "Leyendo la letra pequeña, que es donde está el chisme…",
+    "Pasando el alemán al cubano…",
+    "Buscando plazos, montos y quién te quiere cobrar…",
+    "Poniéndole etiquetas para que no se pierda en el cajón…",
+    "Ya casi, que esto se está poniendo bueno…"
+  ];
+  const MIRADAS = [[-3, 0], [3, 0], [0, -2.5], [0, 2.5], [-2.5, -2], [2.5, -2], [-2.5, 2], [2.5, 2], [0, 0]];
+  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function vistaEspera(id, mi) {
+    verVista("v-espera");
+    document.title = "Chismoseando… · El Chismoso";
+    scrollTo(0, 0);
+    $("espera-t").firstChild.textContent = "Chismoseando";
+    $("espera-t").lastElementChild.hidden = false;  // los puntos
+    $("espera-acc").hidden = true;
+    $("espera-frase").hidden = false;
+    $("espera-estado").textContent = "";
+    $("espera-volver").hidden = false;
+    $("espera-t").focus({ preventScroll: true });
+    let k = 0;
+    const frase = () => { $("espera-frase").textContent = CHISMES[k++ % CHISMES.length]; };
+    frase();
+    // frases que cambian y ojos que miran a todos lados (si el dedo o el ratón se mueven, los siguen)
+    const reloj = setInterval(() => {
+      if (mi !== nav) return clearInterval(reloj);
+      frase();
+    }, 3500);
+    const ojos = setInterval(() => {
+      if (mi !== nav) return clearInterval(ojos);
+      if (sinMovimiento || Date.now() - ultimoPuntero < 1800) return;
+      const [dx, dy] = MIRADAS[Math.floor(Math.random() * MIRADAS.length)];
+      for (const n of ["pl2", "pr2"]) $(n).style.transform = `translate(${dx}px, ${dy}px)`;
+    }, 1100);
+
+    const fin = (titulo, texto, botones) => {  // la carta ya no está esperando: error o no existe
+      clearInterval(reloj); clearInterval(ojos);
+      $("espera-t").firstChild.textContent = titulo;
+      $("espera-t").lastElementChild.hidden = true;
+      $("espera-frase").textContent = texto;
+      $("espera-estado").textContent = "";
+      $("espera-acc").replaceChildren(...botones);
+      $("espera-acc").hidden = false;
+      $("espera-volver").hidden = true;
+    };
+    const alInicio = () => el("button", { className: "btn", type: "button", textContent: "Volver al inicio",
+      onclick: () => { location.hash = "#/"; } });
+
+    async function sondear() {
+      if (mi !== nav) return;
+      let c = null;
+      try {
+        const r = await fetch("/api/cartas/" + id);
+        if (r.status === 404) return fin("Esa carta ya no está", "Parece que la borraron mientras la leía.", [alInicio()]);
+        c = await r.json();
+      } catch { /* sin conexión un momento: se reintenta */ }
+      if (mi !== nav) return;
+      if (c && c.estado === "listo") {
+        if (reply.textContent.startsWith("Recibida")) decir("");
+        location.replace("#/carta/" + id);  // reemplaza: "Atrás" no vuelve a la espera
+        return;
+      }
+      if (c && c.estado === "error") {
+        return fin("Se me atragantó", c.mensaje || "No pude leerla.", [
+          el("button", { className: "btn primario", type: "button", textContent: "Reintentar", onclick: async () => {
+            await fetch(`/api/cartas/${id}/reintentar`, { method: "POST" }); navegar(); } }),
+          alInicio()]);
+      }
+      if (c) $("espera-estado").textContent = c.estado === "en_cola" ? "Esperando mi turno: hay otra carta antes" : "Leyendo tu carta…";
+      setTimeout(sondear, 2000);
+    }
+    sondear();
+  }
+  $("espera-volver").addEventListener("click", () => { location.hash = "#/"; });
+
+  // ----- Carta -----
+  async function vistaCarta(id, mi) {
+    let c;
+    try {
+      const r = await fetch("/api/cartas/" + id);
+      if (!r.ok) throw new Error();
+      c = await r.json();
+    } catch {
+      if (mi !== nav) return;
+      verVista("v-carta");
+      $("v-carta").replaceChildren(el("div", { className: "det pagina" },
+        el("h3", { textContent: "No encuentro esa carta" }),
+        el("p", { textContent: "Puede que la hayan borrado." }),
+        el("div", { className: "acc" }, el("button", { className: "btn", type: "button", textContent: "Volver a mis cartas", onclick: volver }))));
+      return;
+    }
+    if (mi !== nav) return;
+    // Si todavía la están leyendo, que espere con el sobre en vez de enseñarle una carta vacía
+    if (c.estado === "en_cola" || c.estado === "procesando") { location.replace("#/chismoseando/" + id); return; }
+    pintarCarta(c);
+    verVista("v-carta");
+    document.title = (c.resultado?.titulo || c.nombre) + " · El Chismoso";
+    scrollTo(0, 0);
+  }
+
+  function pintarCarta(c) {
+    const id = c.id, r = c.resultado;
     const acciones = el("div", { className: "acc" },
       ...(c.archivos.length > 1 ? c.archivos.map((nombre, i) => el("a", { className: "btn", href: `/api/cartas/${id}/original?n=${i + 1}`,
         target: "_blank", title: nombre, textContent: `Original ${i + 1}` }))
         : [el("a", { className: "btn", href: `/api/cartas/${id}/original`, target: "_blank", textContent: "Ver original" })]),
       c.estado === "error" ? el("button", { className: "btn", type: "button", textContent: "Reintentar",
-        onclick: async () => { await fetch(`/api/cartas/${id}/reintentar`, { method: "POST" }); dlg.close(); cargar(); } }) : null,
+        onclick: async () => { await fetch(`/api/cartas/${id}/reintentar`, { method: "POST" }); location.replace("#/chismoseando/" + id); } }) : null,
       el("button", { className: "btn peligro", type: "button", textContent: "Borrar",
         onclick: async () => {
           if (!confirm("¿Borrar esta carta y todo lo que saqué de ella? No se puede deshacer.")) return;
-          await fetch("/api/cartas/" + id, { method: "DELETE" }); dlg.close(); cargar();
+          await fetch("/api/cartas/" + id, { method: "DELETE" }); location.replace("#/");
         } }),
-      el("button", { className: "btn", type: "button", textContent: "Cerrar", onclick: () => dlg.close() }));
+      el("button", { className: "btn", type: "button", textContent: "Volver", onclick: volver }));
     const cuerpo = r ? [
       el("h3", { textContent: r.titulo }),
       el("div", { className: "m", style: "color:var(--muted);font-size:.85rem",
@@ -696,15 +889,14 @@
       seccion("Dinero", lista(r.montos.map(m => `${m.importe}: ${m.descripcion}`))),
       seccion("Qué hacer", lista(r.acciones, "ol")),
       seccion("Traducción completa", el("pre", { textContent: r.traduccion })),
-      chatDe(id, dlg)
+      chatDe(id)
     ] : [el("h3", { textContent: c.nombre }), el("p", { textContent: c.estado === "error" ? "Se me atragantó: " + c.mensaje : "Todavía la estoy leyendo…" })];
-    dlg.dataset.id = id;
-    dlg.replaceChildren(el("div", { className: "det" }, ...cuerpo, acciones));
-    dlg.showModal();
+    $("v-carta").replaceChildren(el("div", { className: "det pagina" },
+      el("div", { className: "barra-carta" }, el("button", { className: "btn", type: "button", textContent: "← Mis cartas", onclick: volver })),
+      ...cuerpo, acciones));
   }
-  $("det").addEventListener("click", e => { if (e.target === $("det")) $("det").close(); });
 
-  cargar();
+  navegar();
 </script>
 </body>
 </html>

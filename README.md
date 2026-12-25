@@ -24,12 +24,15 @@ de tu red local, y **El Chismoso** te devuelve, en español:
 - y unas **etiquetas** para que todo quede organizado y se pueda filtrar.
 
 Todo se queda en una biblioteca ("Ya lo sé todo, así que pregunta") con filtro por etiqueta.
+Cada carta se abre en su propia página, y el botón Atrás del navegador te devuelve a la lista.
 
 Si la carta tiene **varias páginas**, no hay problema: lo que eliges (una foto
 por página, varios PDF, o una mezcla) cae primero en una **bandeja**, donde
 puedes añadir más páginas, reordenarlas o quitar una que salió movida. Hasta que
 no le das a **"Listo, chismosea"** no empieza a trabajar, y entonces trata todo
-lo de la bandeja como **una sola carta**. En la portada, cada tarjeta lleva un icono que te dice
+lo de la bandeja como **una sola carta**. Mientras la lee, ves una pantalla de espera
+(el sobre con los ojos que miran a todos lados, "Chismoseando…") y, en cuanto
+terminó, te lleva directo a la carta, sin buscarla en la lista. En la portada, cada tarjeta lleva un icono que te dice
 de un vistazo si es un documento suelto (📄) o un grupo de archivos (📑).
 
 Y si algo no queda claro, **dentro de cada carta puedes preguntarle más** a
