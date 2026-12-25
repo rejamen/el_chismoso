@@ -108,6 +108,59 @@ def letter_summary(folder: Path) -> dict:
     }
 
 
+_summary_cache: dict = {}   # letter id -> (mtimes of its json files, summary)
+
+
+def _mtime(path: Path) -> int:
+    try:
+        return path.stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
+def list_summaries() -> list:
+    """The summary of every letter, newest first. Each one is re-read only when its
+    status.json or result.json changed, so listing thousands of letters just costs a stat() each."""
+    global _summary_cache
+    fresh, out = {}, []
+    for folder in sorted((p for p in LETTERS.iterdir() if p.is_dir()), key=lambda p: p.name, reverse=True):
+        key = (_mtime(folder / "status.json"), _mtime(folder / "result.json"))
+        cached = _summary_cache.get(folder.name)
+        summary = cached[1] if cached and cached[0] == key else letter_summary(folder)
+        fresh[folder.name] = (key, summary)
+        out.append(summary)
+    _summary_cache = fresh
+    return out
+
+
+def letters_page(limit: int, offset: int, tag: str) -> dict:
+    """One page of the library. Filtering by tag applies to ALL the letters, not just the visible ones."""
+    everything = list_summaries()
+    matching = [c for c in everything if not tag or tag in c["tags"]]
+    return {
+        "items": matching[offset:offset + limit],
+        "total": len(matching),                       # letters that match the tag filter
+        "all": len(everything),                       # every letter in the library
+        "tags": sorted({t for c in everything for t in c["tags"]}),
+        "pending": sum(c["status"] in ("queued", "processing") for c in everything),
+    }
+
+
+def with_cited_letters(entries: list) -> list:
+    """Memory chat entries come with the title of each letter Claude used, so the page
+    does not need the whole library loaded to show them."""
+    out = []
+    for e in entries:
+        cited = []
+        for letter_id in e.get("letters") or []:
+            folder = letter_dir(letter_id)
+            if folder and folder.is_dir():
+                s = letter_summary(folder)
+                cited.append({"id": s["id"], "title": s["title"], "name": s["name"]})
+        out.append({**e, "cited": cited})
+    return out
+
+
 def chat_path(folder: Path) -> Path:
     return folder / "chat.json"
 
@@ -318,7 +371,14 @@ class Handler(BaseHTTPRequestHandler):
         elif route == "/health":
             self._json(200, {"status": "ok", "uptime_s": int(time.time() - STARTED)})
         elif route == "/api/letters":
-            self._json(200, [letter_summary(f) for f in sorted(LETTERS.iterdir(), reverse=True) if f.is_dir()])
+            q = parse_qs(urlsplit(self.path).query)
+
+            def number(name, default, high):
+                try:
+                    return min(max(int(q.get(name, [default])[0]), 0), high)
+                except ValueError:
+                    return default
+            self._json(200, letters_page(number("limit", 20, 100), number("offset", 0, 10**9), q.get("tag", [""])[0]))
         elif m := re.fullmatch(r"/api/letters/([^/]+)", route):
             folder = letter_dir(m[1])
             if not folder or not folder.is_dir():
@@ -330,7 +390,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(404, {"error": NO_LETTER})
             self._json(200, read_chat(chat_path(folder)))
         elif route == "/api/memory/chat":
-            self._json(200, read_chat(MEMORY_CHAT))
+            self._json(200, with_cited_letters(read_chat(MEMORY_CHAT)))
         elif m := re.fullmatch(r"/api/letters/([^/]+)/original", route):
             folder = letter_dir(m[1])
             files = original_files(folder) if folder and folder.is_dir() else []

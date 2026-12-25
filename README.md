@@ -48,6 +48,11 @@ etiquetas (`#finanzamt`) para acotar. La respuesta sale en un panel, con enlaces
 a las cartas que usó, y tus preguntas anteriores quedan guardadas. Las etiquetas
 de debajo siguen sirviendo para filtrar la lista de cartas.
 
+Para que la portada siga rápida con cientos o miles de cartas, la lista se carga
+**de 5 en 5**: salen las 5 más recientes y un botón "Mostrar 5 más" trae las
+siguientes. Los filtros por etiqueta y las preguntas siempre cuentan con **todas**
+las cartas, no solo con las que se ven.
+
 ## Cómo funciona
 
 <p align="center">
@@ -239,10 +244,11 @@ Variables de entorno (opcionales):
 ## Estructura
 
 ```
-app/        servidor HTTP, cola, llamada a Claude y alias mDNS
+app/        servidor HTTP, cola, llamada a Claude, migración de datos y alias mDNS
   static/   la página (una sola, sin dependencias)
 rules/      las reglas que sigue Claude: al leer cartas y al responder preguntas (editables)
 deploy/     servicios systemd y scripts de instalación
+tools/      script para generar cartas inventadas (solo json) y probar con una biblioteca grande
 assets/     el icono, el diagrama y las capturas del README
 letters/    tus cartas (se crea sola; fuera del repo)
 ```
@@ -270,7 +276,10 @@ queda en tu máquina.
 - La sesión de Claude caduca de vez en cuando; si las cartas empiezan a dar
   error, vuelve a correr `claude auth login`.
 - Preguntar por toda la biblioteca lee cada vez las fichas de todas las cartas;
-  con muchas cartas tardará más. No lo he probado con una biblioteca grande.
+  con muchas cartas tardará más. Eso **no lo he probado** con una biblioteca grande.
+  Lo que sí medí es la portada: con 3000 cartas inventadas (`tools/make_dummy_letters.py`)
+  la lista pasó de 1,4 MB y 0,4 s a unos 2 KB y 0,15 s. Con decenas de miles de
+  cartas habría que guardar un índice.
 - Esto es la versión 0: la persistencia son archivos en disco, sin respaldos
   automáticos.
 
@@ -278,7 +287,7 @@ queda en tu máquina.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| `GET` | `/api/letters` | Lista las cartas |
+| `GET` | `/api/letters` | Una página de la biblioteca, la más reciente primero. Parámetros: `limit` (por defecto 20, máximo 100), `offset` y `tag` (filtra sobre todas las cartas). Responde `{"items": [...], "total": coinciden con el filtro, "all": todas, "tags": [...todas las etiquetas], "pending": cartas en proceso}` |
 | `POST` | `/api/letters` | Sube una carta. Un archivo: cuerpo = archivo y cabecera `X-Filename`. Varios (la bandeja): cabecera `X-Files` (JSON `[{"name": nombre, "size": bytes}]`, URL-encoded) y cuerpo = los archivos pegados en ese orden |
 | `GET` | `/api/letters/<id>` | Detalle y resultado |
 | `GET` | `/api/letters/<id>/original` | El archivo original (`?n=2` para el segundo, si la carta llegó en varios) |

@@ -186,6 +186,7 @@
     padding: .05rem .5rem; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); }
   .doc-badge.group { color: var(--accent); border-color: var(--accent); }
   .sheet .doc-badge { margin-left: 0; }
+  .btn.more { display: block; margin: 1rem auto 0; }
   .empty { color: var(--muted); text-align: center; padding: 1rem 0; }
 
   /* Confirmation dialog (replaces the browser's confirm()) */
@@ -387,6 +388,7 @@
     </div>
     <div class="letter-list" id="letter-list"></div>
     <p class="empty" id="no-match" hidden>Nada con ese chisme.</p>
+    <button class="btn more" type="button" id="more" hidden></button>
   </section>
 
   <ol class="skills" id="skills">
@@ -472,7 +474,10 @@
     return node;
   };
   const drop = $("drop"), file = $("file"), reply = $("reply");
-  const state = { letters: [], tag: "", timer: null };
+  // The library loads PAGE_SIZE letters at a time (so the home page stays fast with thousands of letters).
+  // Tag filtering and the questions always work on ALL the letters: the server does the filtering.
+  const PAGE_SIZE = 5;
+  const state = { letters: [], total: 0, all: 0, tags: [], tag: "", shown: PAGE_SIZE, timer: null };
   const URGENCY_LABEL = { high: "alta", medium: "media", low: "baja" };  // what the person reads
 
   // Our own confirmation dialog, with the look and feel of El Chismoso. Resolves true (accept) or false.
@@ -580,30 +585,35 @@
   $("tray-add").addEventListener("click", () => file.click());
   $("tray-clear").addEventListener("click", () => { clearTray(); say(""); });
   trayGo.addEventListener("click", upload);
+  $("more").addEventListener("click", () => { state.shown += PAGE_SIZE; loadLetters(); });
   addEventListener("beforeunload", e => { if (tray.length) e.preventDefault(); });
 
   async function loadLetters() {
     clearTimeout(state.timer);
-    try { state.letters = await (await fetch("/api/letters")).json(); } catch { return; }
+    let page;
+    try {
+      const r = await fetch(`/api/letters?limit=${state.shown}&tag=${encodeURIComponent(state.tag)}`);
+      page = await r.json();
+    } catch { return; }
+    Object.assign(state, { letters: page.items, total: page.total, all: page.all, tags: page.tags });
     renderLibrary();
-    const pending = state.letters.filter(c => c.status === "queued" || c.status === "processing");
-    if (pending.length) state.timer = setTimeout(loadLetters, 3000);
+    if (page.pending) state.timer = setTimeout(loadLetters, 3000);
     else if (reply.textContent.startsWith("Recibida")) say("Listo, ya me enteré de todo. Mírala abajo.");
   }
 
   function renderLibrary() {
-    const letters = state.letters;
-    $("library").hidden = letters.length === 0;
-    $("skills").hidden = letters.length > 0;
-    const tags = [...new Set(letters.flatMap(c => c.tags))].sort();
-    if (state.tag && !tags.includes(state.tag)) state.tag = "";
-    $("tags").replaceChildren(...tags.map(t => el("button", {
+    $("library").hidden = state.all === 0;
+    $("skills").hidden = state.all > 0;
+    if (state.tag && !state.tags.includes(state.tag)) { state.tag = ""; state.shown = PAGE_SIZE; return loadLetters(); }
+    $("tags").replaceChildren(...state.tags.map(t => el("button", {
       className: "tag" + (t === state.tag ? " on" : ""), type: "button", textContent: "#" + t,
-      onclick: () => { state.tag = state.tag === t ? "" : t; renderLibrary(); }
+      onclick: () => { state.tag = state.tag === t ? "" : t; state.shown = PAGE_SIZE; loadLetters(); }
     })));
-    const visible = letters.filter(c => !state.tag || c.tags.includes(state.tag));
-    $("no-match").hidden = visible.length > 0 || letters.length === 0;
-    $("letter-list").replaceChildren(...visible.map(letterCard));
+    $("no-match").hidden = state.letters.length > 0 || state.all === 0;
+    $("letter-list").replaceChildren(...state.letters.map(letterCard));
+    const left = state.total - state.letters.length;
+    $("more").hidden = left <= 0;
+    $("more").textContent = `Mostrar ${Math.min(PAGE_SIZE, left)} más · quedan ${left}`;
   }
 
   // A single document (📄) or a group of several files that make up one letter (📑 N)
@@ -642,7 +652,7 @@
     const timeLabel = e => new Date(e.date).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     // Letters that Claude used to answer (only in the questions about the whole memory)
     const citations = e => {
-      const cited = (e.letters || []).map(id => state.letters.find(c => c.id === id)).filter(Boolean);
+      const cited = e.cited || [];
       return cited.length ? el("div", { className: "citations" }, cited.map(c => el("button", { className: "tag", type: "button",
         title: "Abrir esta carta", textContent: "✉ " + (c.title || c.name), onclick: () => openLetter(c.id) }))) : null;
     };
