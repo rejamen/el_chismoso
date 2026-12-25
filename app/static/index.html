@@ -167,7 +167,7 @@
   .library-tools { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .9rem; }
   .library-tools input { width: 100%; padding: .55rem .8rem; font: inherit; color: var(--ink); background: var(--card);
     border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 10px; }
-  .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .tags { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
   .tag { font: inherit; font-size: .78rem; padding: .15rem .6rem; border-radius: 99px; cursor: pointer;
     color: var(--ink); background: transparent; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); }
   .tag:hover { border-color: var(--accent); }
@@ -180,13 +180,24 @@
   .letter-card .meta { color: var(--muted); font-size: .82rem; margin: .1rem 0 .4rem; }
   .letter-card .card-summary { font-size: .92rem; margin: 0 0 .5rem; }
   .urgency { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .05rem .45rem;
-    border-radius: 99px; color: #fff; white-space: nowrap; }
+    border-radius: 99px; color: #fff; white-space: nowrap; line-height: 1.4; }
   .urgency.high { background: #c92a2a; } .urgency.medium { background: #d9890a; } .urgency.low { background: #2f9e44; }
   .doc-badge { font-size: .72rem; font-weight: 600; white-space: nowrap; color: var(--muted); margin-left: auto; flex: none;
     padding: .05rem .5rem; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); }
   .doc-badge.group { color: var(--accent); border-color: var(--accent); }
   .sheet .doc-badge { margin-left: 0; }
   .empty { color: var(--muted); text-align: center; padding: 1rem 0; }
+
+  /* Confirmation dialog (replaces the browser's confirm()) */
+  dialog.confirm { width: min(24rem, calc(100vw - 2rem)); }
+  .confirm-body { padding: 1.4rem 1.25rem 1.25rem; display: grid; gap: 1.1rem; }
+  .confirm-icon { font-size: 2rem; line-height: 1; }
+  .confirm-title { margin: 0; font-family: var(--serif); font-size: 1.35rem; line-height: 1.2; }
+  .confirm-text { margin: 0; color: var(--muted); }
+  .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+  .btn.danger-fill { background: #c92a2a; border-color: #c92a2a; color: #fff; }
+  .btn.danger-fill:hover { color: #fff; border-color: #c92a2a; filter: brightness(1.1); }
+  @media (max-width: 520px) { .confirm-actions .btn { flex: 1 1 auto; } }
 
   /* Letter detail */
   dialog { width: min(40rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); padding: 0; color: var(--ink);
@@ -228,6 +239,7 @@
   .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 1;
     background: var(--bg); margin: -1.2rem -1.25rem 0; padding: 1rem 1.25rem .6rem; }
   .sheet-head h3 { font-size: 1.35rem; min-width: 0; }
+  .sheet h3 .urgency { margin-left: .6rem; vertical-align: middle; font-family: var(--sans); }
   .close-btn { flex: none; width: 2rem; height: 2rem; padding: 0; display: grid; place-items: center; cursor: pointer;
     border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; }
   .close-btn svg { width: 1rem; height: 1rem; }
@@ -412,6 +424,7 @@
 </footer>
 
 <dialog id="memory-dialog"></dialog>
+<dialog id="confirm-dialog" class="confirm"></dialog>
 
 <script>
   // Taglines: a random one on load; tapping it switches to another one.
@@ -461,6 +474,24 @@
   const drop = $("drop"), file = $("file"), reply = $("reply");
   const state = { letters: [], tag: "", timer: null };
   const URGENCY_LABEL = { high: "alta", medium: "media", low: "baja" };  // what the person reads
+
+  // Our own confirmation dialog, with the look and feel of El Chismoso. Resolves true (accept) or false.
+  const confirmDialog = ({ icon, title, text, accept, danger = false }) => new Promise(resolve => {
+    const dlg = $("confirm-dialog");
+    let answer = false;
+    const done = value => { answer = value; dlg.close(); };
+    const cancel = el("button", { className: "btn", type: "button", textContent: "Mejor no", onclick: () => done(false) });
+    const ok = el("button", { className: "btn " + (danger ? "danger-fill" : "primary"), type: "button", textContent: accept, onclick: () => done(true) });
+    dlg.replaceChildren(el("div", { className: "confirm-body" },
+      icon ? el("div", { className: "confirm-icon", ariaHidden: "true", textContent: icon }) : null,
+      el("h3", { className: "confirm-title", textContent: title }),
+      text ? el("p", { className: "confirm-text", textContent: text }) : null,
+      el("div", { className: "confirm-actions" }, cancel, ok)));
+    dlg.onclose = () => resolve(answer);   // also covers Esc
+    dlg.onclick = e => { if (e.target === dlg) done(false); };
+    dlg.showModal();
+    cancel.focus();   // the safe option is the default one
+  });
 
   const say = (text, isError = false) => { reply.textContent = text; reply.classList.toggle("error", isError); };
 
@@ -662,7 +693,8 @@
     send.addEventListener("click", () => ask());
     box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(); } });
     clear.addEventListener("click", async () => {
-      if (!confirm("¿Vaciar las preguntas y respuestas guardadas aquí?")) return;
+      if (!await confirmDialog({ icon: "🧹", title: "¿Vaciar las preguntas?",
+        text: "Se borran las preguntas y respuestas guardadas aquí.", accept: "Sí, vaciar", danger: true })) return;
       await fetch(url, { method: "DELETE" }); entries = []; renderChat();
     });
     thread.hidden = clear.hidden = true;
@@ -872,17 +904,17 @@
         onclick: async () => { await fetch(`/api/letters/${id}/retry`, { method: "POST" }); location.replace("#/waiting/" + id); } }) : null,
       el("button", { className: "btn danger", type: "button", textContent: "Borrar",
         onclick: async () => {
-          if (!confirm("¿Borrar esta carta y todo lo que saqué de ella? No se puede deshacer.")) return;
+          if (!await confirmDialog({ icon: "🗑️", title: "¿Borrar esta carta?",
+            text: "Se va la carta y todo lo que saqué de ella. No se puede deshacer.", accept: "Sí, borrar", danger: true })) return;
           await fetch("/api/letters/" + id, { method: "DELETE" }); location.replace("#/");
         } }),
       el("button", { className: "btn", type: "button", textContent: "Volver", onclick: goBack }));
     const body = r ? [
-      el("h3", { textContent: r.title }),
+      el("h3", {}, r.title, r.urgency ? el("span", { className: "urgency " + r.urgency, textContent: "urgencia " + (URGENCY_LABEL[r.urgency] || r.urgency) }) : null),
       el("div", { className: "meta", style: "color:var(--muted);font-size:.85rem",
         textContent: [r.sender, r.type, r.letter_date].filter(Boolean).join(" · ") }),
       el("div", { className: "tags" }, docBadge(c.files)),
-      el("div", { className: "tags" }, r.urgency ? el("span", { className: "urgency " + r.urgency, textContent: "urgencia " + (URGENCY_LABEL[r.urgency] || r.urgency) }) : null,
-        r.tags.map(t => el("span", { className: "tag", textContent: "#" + t }))),
+      el("div", { className: "tags" }, r.tags.map(t => el("span", { className: "tag", textContent: "#" + t }))),
       section("En corto", el("p", { textContent: r.summary })),
       section("Lo importante", listOf(r.key_points)),
       section("Plazos", listOf(r.deadlines.map(d => `${d.date}: ${d.description}`))),
