@@ -52,11 +52,11 @@
     gap: 2rem;
   }
 
-  /* Cabecera */
+  /* Header */
   .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; letter-spacing: .01em; }
   .brand svg { width: 2.4rem; height: 2.4rem; flex: none; }
-  .brand a.inicio { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
-  .vista { display: flex; flex-direction: column; gap: 2rem; }
+  .brand a.home-link { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
+  .view { display: flex; flex-direction: column; gap: 2rem; }
   .chip {
     margin-left: auto;
     font-size: .8rem;
@@ -69,7 +69,7 @@
     animation: pulse 2.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
 
-  /* Titular */
+  /* Headline */
   h1 {
     margin: 0;
     font-family: var(--serif);
@@ -88,7 +88,7 @@
     text-decoration-thickness: .08em;
     text-underline-offset: .14em;
   }
-  .sub {
+  .tagline {
     margin: 1rem 0 0;
     min-height: 3em;
     color: var(--muted);
@@ -96,9 +96,9 @@
     cursor: pointer;
     user-select: none;
   }
-  .sub:hover { color: var(--ink); }
+  .tagline:hover { color: var(--ink); }
 
-  /* Zona para soltar la carta */
+  /* Drop zone */
   .drop {
     position: relative;
     display: block;
@@ -119,7 +119,7 @@
   .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
   .drop .big { font-family: var(--serif); font-weight: 700; font-size: 1.35rem; display: block; }
   .drop .small { color: var(--muted); font-size: .9rem; display: block; margin-top: .25rem; }
-  .drop .env { font-size: 2.2rem; display: block; margin-bottom: .4rem; }
+  .drop .envelope-icon { font-size: 2.2rem; display: block; margin-bottom: .4rem; }
   .reply {
     margin: .9rem 0 0;
     min-height: 1.5em;
@@ -127,8 +127,9 @@
     color: var(--accent);
     font-weight: 600;
   }
+  .reply.error { color: #c92a2a; }
 
-  /* Lo que sabe hacer */
+  /* What it can do */
   .skills { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
   .skills li {
     display: flex; gap: .75rem; align-items: baseline;
@@ -147,7 +148,7 @@
   }
   footer a { color: inherit; }
 
-  /* Ojos que siguen el cursor */
+  /* Eyes that follow the cursor */
   .pupil { transition: transform .08s linear; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -156,226 +157,224 @@
     .drop { transform: none; }
   }
 
-  /* Cuadros de texto de los chats */
-  .extra { width: 100%; margin-top: .7rem; padding: .6rem .8rem; font: inherit; color: var(--ink);
+  /* Text boxes of the chats */
+  .text-box { width: 100%; margin-top: .7rem; padding: .6rem .8rem; font: inherit; color: var(--ink);
     background: var(--card); border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 10px; }
-  .extra::placeholder { color: var(--muted); }
-  .reply.err { color: #c92a2a; }
+  .text-box::placeholder { color: var(--muted); }
 
-  /* Biblioteca */
+  /* Library */
   h2 { font-family: var(--serif); font-size: 1.5rem; margin: 0 0 .8rem; }
-  .tools { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .9rem; }
-  .tools input { width: 100%; padding: .55rem .8rem; font: inherit; color: var(--ink); background: var(--card);
+  .library-tools { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .9rem; }
+  .library-tools input { width: 100%; padding: .55rem .8rem; font: inherit; color: var(--ink); background: var(--card);
     border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 10px; }
   .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
   .tag { font: inherit; font-size: .78rem; padding: .15rem .6rem; border-radius: 99px; cursor: pointer;
     color: var(--ink); background: transparent; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); }
   .tag:hover { border-color: var(--accent); }
   .tag.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .lista { display: grid; gap: .7rem; }
-  .carta { text-align: left; font: inherit; color: inherit; width: 100%; cursor: pointer; padding: .9rem 1rem;
+  .letter-list { display: grid; gap: .7rem; }
+  .letter-card { text-align: left; font: inherit; color: inherit; width: 100%; cursor: pointer; padding: .9rem 1rem;
     background: var(--card); border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 12px; }
-  .carta:hover { border-color: var(--accent); }
-  .carta .t { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; display: flex; gap: .5rem; align-items: baseline; }
-  .carta .m { color: var(--muted); font-size: .82rem; margin: .1rem 0 .4rem; }
-  .carta .r { font-size: .92rem; margin: 0 0 .5rem; }
-  .urg { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .05rem .45rem;
+  .letter-card:hover { border-color: var(--accent); }
+  .letter-card .card-title { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; display: flex; gap: .5rem; align-items: baseline; }
+  .letter-card .meta { color: var(--muted); font-size: .82rem; margin: .1rem 0 .4rem; }
+  .letter-card .card-summary { font-size: .92rem; margin: 0 0 .5rem; }
+  .urgency { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .05rem .45rem;
     border-radius: 99px; color: #fff; white-space: nowrap; }
-  .urg.alta { background: #c92a2a; } .urg.media { background: #d9890a; } .urg.baja { background: #2f9e44; }
-  .docs { font-size: .72rem; font-weight: 600; white-space: nowrap; color: var(--muted); margin-left: auto; flex: none;
+  .urgency.high { background: #c92a2a; } .urgency.medium { background: #d9890a; } .urgency.low { background: #2f9e44; }
+  .doc-badge { font-size: .72rem; font-weight: 600; white-space: nowrap; color: var(--muted); margin-left: auto; flex: none;
     padding: .05rem .5rem; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); }
-  .docs.grupo { color: var(--accent); border-color: var(--accent); }
-  .det .docs { margin-left: 0; }
-  .vacio { color: var(--muted); text-align: center; padding: 1rem 0; }
+  .doc-badge.group { color: var(--accent); border-color: var(--accent); }
+  .sheet .doc-badge { margin-left: 0; }
+  .empty { color: var(--muted); text-align: center; padding: 1rem 0; }
 
-  /* Detalle */
+  /* Letter detail */
   dialog { width: min(40rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); padding: 0; color: var(--ink);
     background: var(--bg); border: 2px solid var(--line); border-radius: 14px;
     overflow-x: hidden; overscroll-behavior: contain; }
   dialog::backdrop { background: rgb(0 0 0 / .5); }
-  .det { padding: 1.2rem 1.25rem 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .det > * { min-width: 0; }
-  .det h3 { margin: 0; font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; }
-  .det h4 { margin: 0 0 .3rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
-  .det ul, .det ol { margin: 0; padding-left: 1.2rem; }
-  .det p { margin: 0; }
-  .det pre { white-space: pre-wrap; font: inherit; margin: 0; padding: .8rem; background: var(--card);
+  .sheet { padding: 1.2rem 1.25rem 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .sheet > * { min-width: 0; }
+  .sheet h3 { margin: 0; font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; }
+  .sheet h4 { margin: 0 0 .3rem; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  .sheet ul, .sheet ol { margin: 0; padding-left: 1.2rem; }
+  .sheet p { margin: 0; }
+  .sheet pre { white-space: pre-wrap; font: inherit; margin: 0; padding: .8rem; background: var(--card);
     border-radius: 10px; max-height: 22rem; overflow: auto; overflow-wrap: anywhere; }
-  .det .acc { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .sheet .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
   .btn { font: inherit; font-size: .9rem; padding: .4rem .9rem; border-radius: 99px; cursor: pointer; text-decoration: none;
     color: var(--ink); background: transparent; border: 1.5px solid var(--line); }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.peligro:hover { border-color: #c92a2a; color: #c92a2a; }
-  .btn.primario { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn.primario:hover { color: #fff; filter: brightness(1.08); }
+  .btn.danger:hover { border-color: #c92a2a; color: #c92a2a; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { color: #fff; filter: brightness(1.08); }
   .btn:disabled { opacity: .5; cursor: default; }
 
-  /* Preguntas sobre una carta */
-  .hilo { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin-bottom: .8rem; }
-  .par { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
-  .par p { margin: 0; padding: .55rem .8rem; border-radius: 12px; white-space: pre-wrap; max-width: 92%; overflow-wrap: anywhere; }
-  .par .pregunta { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 3px; }
-  .par .resp { justify-self: start; background: var(--card); border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  /* Questions about a letter */
+  .thread { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin-bottom: .8rem; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; }
+  .pair p { margin: 0; padding: .55rem .8rem; border-radius: 12px; white-space: pre-wrap; max-width: 92%; overflow-wrap: anywhere; }
+  .pair .question { justify-self: end; background: var(--accent); color: #fff; border-bottom-right-radius: 3px; }
+  .pair .answer { justify-self: start; background: var(--card); border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent);
     border-bottom-left-radius: 3px; }
-  .par .resp.pensando { color: var(--muted); font-style: italic; }
-  .par .resp.err { color: #c92a2a; }
-  .par time { font-size: .72rem; color: var(--muted); justify-self: start; }
-  .par .pregunta + time { justify-self: end; }
+  .pair .answer.thinking { color: var(--muted); font-style: italic; }
+  .pair .answer.error { color: #c92a2a; }
+  .pair time { font-size: .72rem; color: var(--muted); justify-self: start; }
+  .pair .question + time { justify-self: end; }
   .chat-form { display: grid; gap: .5rem; }
   .chat-form textarea { margin-top: 0; resize: vertical; min-height: 3.2rem; }
-  .chat-form .acc { justify-content: space-between; align-items: center; }
+  .chat-form .actions { justify-content: space-between; align-items: center; }
   .chat-form small { color: var(--muted); }
-  .cab { display: flex; justify-content: space-between; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 1;
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 1;
     background: var(--bg); margin: -1.2rem -1.25rem 0; padding: 1rem 1.25rem .6rem; }
-  .cab h3 { font-size: 1.35rem; }
-  .x { flex: none; width: 2rem; height: 2rem; padding: 0; display: grid; place-items: center; cursor: pointer;
+  .sheet-head h3 { font-size: 1.35rem; min-width: 0; }
+  .close-btn { flex: none; width: 2rem; height: 2rem; padding: 0; display: grid; place-items: center; cursor: pointer;
     border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; }
-  .x svg { width: 1rem; height: 1rem; }
-  .x:hover, .x:focus-visible { background: var(--accent); color: #fff; }
-  .hilo.largo { max-height: min(28rem, 45dvh); overflow-x: hidden; overflow-y: auto; padding-right: .3rem; }
-  .citas { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .citas .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .preg-bar { display: flex; gap: .5rem; }
-  .preg-bar input { flex: 1; min-width: 0; width: auto; }
-  .enlace { align-self: flex-start; font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 0;
+  .close-btn svg { width: 1rem; height: 1rem; }
+  .close-btn:hover, .close-btn:focus-visible { background: var(--accent); color: #fff; }
+  .thread.tall { max-height: min(28rem, 45dvh); overflow-x: hidden; overflow-y: auto; padding-right: .3rem; }
+  .citations { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .citations .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ask-bar { display: flex; gap: .5rem; }
+  .ask-bar input { flex: 1; min-width: 0; width: auto; }
+  .link-btn { align-self: flex-start; font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 0;
     padding: 0; cursor: pointer; text-decoration: underline; }
-  .enlace:hover { color: var(--accent); }
-  .tools h2 { margin: .5rem 0 0; }
-  .det h3, .carta .t, .carta .m, .carta .r { overflow-wrap: anywhere; }
-  .cab h3 { min-width: 0; }
+  .link-btn:hover { color: var(--accent); }
+  .library-tools h2 { margin: .5rem 0 0; }
+  .sheet h3, .letter-card .card-title, .letter-card .meta, .letter-card .card-summary { overflow-wrap: anywhere; }
 
-  /* Bandeja: los archivos de una carta antes de mandarla */
-  .bandeja { margin-top: 1rem; padding: 1rem; display: grid; gap: .8rem; background: var(--card);
+  /* Tray: the files of a letter before sending it */
+  .tray { margin-top: 1rem; padding: 1rem; display: grid; gap: .8rem; background: var(--card);
     border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 14px; }
-  .bandeja h3 { margin: 0; font-family: var(--serif); font-size: 1.2rem; }
-  .bandeja h3 span { color: var(--muted); font-size: .9rem; font-weight: 400; font-family: var(--sans); }
-  .band-ayuda { margin: 0; font-size: .85rem; color: var(--muted); }
-  .band-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-  .band-lista li { display: flex; align-items: center; gap: .6rem; min-width: 0; }
-  .band-lista .num { flex: none; width: 1.4rem; text-align: center; font-family: var(--serif); font-weight: 800; color: var(--accent); }
-  .band-lista .mini { flex: none; width: 3rem; height: 3rem; border-radius: 8px; object-fit: cover; background: var(--bg);
+  .tray h3 { margin: 0; font-family: var(--serif); font-size: 1.2rem; }
+  .tray h3 span { color: var(--muted); font-size: .9rem; font-weight: 400; font-family: var(--sans); }
+  .tray-help { margin: 0; font-size: .85rem; color: var(--muted); }
+  .tray-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .tray-list li { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+  .tray-list .num { flex: none; width: 1.4rem; text-align: center; font-family: var(--serif); font-weight: 800; color: var(--accent); }
+  .tray-list .thumb { flex: none; width: 3rem; height: 3rem; border-radius: 8px; object-fit: cover; background: var(--bg);
     border: 1.5px solid color-mix(in srgb, var(--ink) 20%, transparent); display: grid; place-items: center;
     font-size: .7rem; font-weight: 700; color: var(--accent); }
-  .band-lista .nom { flex: 1; min-width: 0; font-size: .88rem; line-height: 1.25; }
-  .band-lista .nom b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: 600; overflow: hidden; overflow-wrap: anywhere; }
-  .band-lista .nom small { color: var(--muted); }
-  .band-lista .ico { flex: none; width: 2rem; height: 2rem; padding: 0; display: grid; place-items: center; cursor: pointer;
+  .tray-list .file-name { flex: 1; min-width: 0; font-size: .88rem; line-height: 1.25; }
+  .tray-list .file-name b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: 600; overflow: hidden; overflow-wrap: anywhere; }
+  .tray-list .file-name small { color: var(--muted); }
+  .tray-list .icon-btn { flex: none; width: 2rem; height: 2rem; padding: 0; display: grid; place-items: center; cursor: pointer;
     font: inherit; font-size: .95rem; color: var(--muted); background: transparent; border-radius: 50%;
     border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); }
-  .band-lista .ico:hover:not(:disabled), .band-lista .ico:focus-visible { color: var(--accent); border-color: var(--accent); }
-  .band-lista .ico:disabled { opacity: .3; cursor: default; }
-  .bandeja .acc .primario { flex: 1 1 auto; }
+  .tray-list .icon-btn:hover:not(:disabled), .tray-list .icon-btn:focus-visible { color: var(--accent); border-color: var(--accent); }
+  .tray-list .icon-btn:disabled { opacity: .3; cursor: default; }
+  .tray .actions .primary { flex: 1 1 auto; }
 
-  /* Carta en su propia página */
-  .det.pagina { padding: 0; }
-  .barra-carta { display: flex; }
+  /* Letter on its own page */
+  .sheet.page { padding: 0; }
+  .letter-bar { display: flex; }
 
-  /* Espera: el sobre con los ojos que miran */
-  .espera { min-height: 62dvh; display: grid; align-content: center; justify-items: center; gap: .9rem; text-align: center; padding: 1rem 0 2rem; }
-  .sobre-grande { width: min(58vw, 11rem); height: auto; animation: bamboleo 2.6s ease-in-out infinite; transform-origin: 50% 80%; }
-  .sobre-grande .pupil { transition: transform .3s ease; }
-  @keyframes bamboleo { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  .espera h2 { margin: .4rem 0 0; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.1; outline: none; }
-  .puntos i { font-style: normal; animation: punto 1.4s ease-in-out infinite; }
-  .puntos i:nth-child(2) { animation-delay: .2s; }
-  .puntos i:nth-child(3) { animation-delay: .4s; }
-  @keyframes punto { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
-  .espera-frase { margin: 0; min-height: 3em; color: var(--muted); font-size: 1.05rem; max-width: 24rem; }
-  .espera-estado { margin: 0; font-size: .85rem; color: var(--accent); font-weight: 600; min-height: 1.4em; }
-  .espera .acc { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
-  .espera .enlace { align-self: center; margin-top: .6rem; }
-  /* En la espera solo se ve el sobre y el texto: sin cabecera, ni pie, ni enlaces */
-  body.espera-sola .brand, body.espera-sola footer, body.espera-sola .espera-estado,
-  body.espera-sola #espera-volver { display: none; }
-  body.espera-sola main { justify-content: center; padding-top: 1rem; }
-  body.espera-sola .espera { min-height: calc(100dvh - 4rem); }
+  /* Waiting screen: the envelope with the eyes that look around */
+  .waiting { min-height: 62dvh; display: grid; align-content: center; justify-items: center; gap: .9rem; text-align: center; padding: 1rem 0 2rem; }
+  .big-envelope { width: min(58vw, 11rem); height: auto; animation: wobble 2.6s ease-in-out infinite; transform-origin: 50% 80%; }
+  .big-envelope .pupil { transition: transform .3s ease; }
+  @keyframes wobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .waiting h2 { margin: .4rem 0 0; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.1; outline: none; }
+  .dots i { font-style: normal; animation: blink 1.4s ease-in-out infinite; }
+  .dots i:nth-child(2) { animation-delay: .2s; }
+  .dots i:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 60%, 100% { opacity: .2; } 30% { opacity: 1; } }
+  .waiting-line { margin: 0; min-height: 3em; color: var(--muted); font-size: 1.05rem; max-width: 24rem; }
+  .waiting-status { margin: 0; font-size: .85rem; color: var(--accent); font-weight: 600; min-height: 1.4em; }
+  .waiting .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+  .waiting .link-btn { align-self: center; margin-top: .6rem; }
+  /* While waiting only the envelope and the text show: no header, footer or links */
+  body.waiting-only .brand, body.waiting-only footer, body.waiting-only .waiting-status,
+  body.waiting-only #waiting-home { display: none; }
+  body.waiting-only main { justify-content: center; padding-top: 1rem; }
+  body.waiting-only .waiting { min-height: calc(100dvh - 4rem); }
   @media (prefers-reduced-motion: reduce) {
-    .sobre-grande { animation: none; }
-    .puntos i { animation: none; opacity: 1; }
+    .big-envelope { animation: none; }
+    .dots i { animation: none; opacity: 1; }
   }
 
-  /* Móvil */
+  /* Mobile */
   @media (max-width: 520px) {
     main { padding: 1.5rem 1rem .5rem; gap: 1.6rem; }
     .brand { flex-wrap: wrap; row-gap: .1rem; }
     h2 { font-size: 1.3rem; }
     dialog { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); border-radius: 12px; }
-    .det { padding: 1rem 1rem 1.25rem; }
-    .cab { margin: -1rem -1rem 0; padding: .8rem 1rem .5rem; }
-    .cab h3 { font-size: 1.15rem; }
-    .det .acc .btn { flex: 1 1 auto; text-align: center; }
-    .chat-form .acc { flex-direction: column; align-items: stretch; }
-    .chat-form .acc > .acc { flex-wrap: nowrap; }
+    .sheet { padding: 1rem 1rem 1.25rem; }
+    .sheet-head { margin: -1rem -1rem 0; padding: .8rem 1rem .5rem; }
+    .sheet-head h3 { font-size: 1.15rem; }
+    .sheet .actions .btn { flex: 1 1 auto; text-align: center; }
+    .chat-form .actions { flex-direction: column; align-items: stretch; }
+    .chat-form .actions > .actions { flex-wrap: nowrap; }
     .chat-form small { text-align: center; }
-    .band-lista li { gap: .4rem; }
+    .tray-list li { gap: .4rem; }
   }
-  /* Pantallas táctiles: objetivos de toque más grandes */
+  /* Touch screens: bigger touch targets */
   @media (pointer: coarse) {
     .tag { padding: .35rem .75rem; }
     .btn { padding: .6rem 1.05rem; }
-    .x { width: 2.6rem; height: 2.6rem; }
-    .band-lista .ico { width: 2.3rem; height: 2.3rem; }
-    .preg-bar input, .extra { padding: .7rem .85rem; }
+    .close-btn { width: 2.6rem; height: 2.6rem; }
+    .tray-list .icon-btn { width: 2.3rem; height: 2.3rem; }
+    .ask-bar input, .text-box { padding: .7rem .85rem; }
   }
 </style>
 </head>
 <body>
 <main>
   <header class="brand">
-    <a class="inicio" href="#/" title="Ir al inicio">
+    <a class="home-link" href="#/" title="Ir al inicio">
     <svg viewBox="0 0 64 64" aria-hidden="true">
       <rect x="4" y="12" width="56" height="42" rx="7" fill="#e4572e"/>
       <path d="M4 20 L32 40 L60 20" fill="none" stroke="#22201a" stroke-width="2.5" stroke-linejoin="round" opacity=".35"/>
       <circle cx="22" cy="28" r="9.5" fill="#fff"/>
       <circle cx="42" cy="28" r="9.5" fill="#fff"/>
-      <circle class="pupil" id="pl" cx="22" cy="28" r="4.2" fill="#22201a"/>
-      <circle class="pupil" id="pr" cx="42" cy="28" r="4.2" fill="#22201a"/>
+      <circle class="pupil" id="pupil-l" cx="22" cy="28" r="4.2" fill="#22201a"/>
+      <circle class="pupil" id="pupil-r" cx="42" cy="28" r="4.2" fill="#22201a"/>
     </svg>
     <span>El Chismoso</span>
     </a>
     <span class="chip"><span class="dot"></span><b>De guardia</b> hace {{UPTIME}}</span>
   </header>
 
-  <div class="vista" id="v-inicio">
+  <div class="view" id="view-home">
   <section>
     <h1>Dame esa carta, que yo me <em>entero</em> de todo.</h1>
-    <p class="sub" id="sub" title="Toca para otra">Del alemán al cubano, sin pasar por la vergüenza.</p>
+    <p class="tagline" id="tagline" title="Toca para otra">Del alemán al cubano, sin pasar por la vergüenza.</p>
   </section>
 
   <section>
     <label class="drop" id="drop">
-      <span class="env" aria-hidden="true">&#9993;&#65039;</span>
+      <span class="envelope-icon" aria-hidden="true">&#9993;&#65039;</span>
       <span class="big">Suelta aquí la carta</span>
       <span class="small">o toca para buscarla (PDF, foto o scan)</span>
       <input type="file" id="file" accept="image/*,application/pdf" multiple>
     </label>
-    <div class="bandeja" id="bandeja" hidden>
-      <h3>Tu bandeja <span id="band-n"></span></h3>
-      <p class="band-ayuda">Todo lo de aquí cuenta como <b>una sola carta</b>, en este orden. Añade las páginas que falten y cuando estén todas, dale.</p>
-      <ol class="band-lista" id="band-lista"></ol>
-      <div class="acc">
-        <button class="btn" type="button" id="band-mas">+ Añadir otra</button>
-        <button class="btn primario" type="button" id="band-listo">Listo, chismosea</button>
+    <div class="tray" id="tray" hidden>
+      <h3>Tu bandeja <span id="tray-count"></span></h3>
+      <p class="tray-help">Todo lo de aquí cuenta como <b>una sola carta</b>, en este orden. Añade las páginas que falten y cuando estén todas, dale.</p>
+      <ol class="tray-list" id="tray-list"></ol>
+      <div class="actions">
+        <button class="btn" type="button" id="tray-add">+ Añadir otra</button>
+        <button class="btn primary" type="button" id="tray-go">Listo, chismosea</button>
       </div>
-      <button class="enlace" type="button" id="band-vaciar">Vaciar la bandeja</button>
+      <button class="link-btn" type="button" id="tray-clear">Vaciar la bandeja</button>
     </div>
     <p class="reply" id="reply" role="status" aria-live="polite"></p>
   </section>
 
-  <section id="biblioteca" hidden>
+  <section id="library" hidden>
     <h2>Ya lo sé todo, así que <em>pregunta</em></h2>
-    <div class="tools">
-      <form class="preg-bar" id="preg-bar">
-        <input type="text" id="preg" maxlength="2000" autocomplete="off" aria-label="Preguntar sobre todas las cartas"
+    <div class="library-tools">
+      <form class="ask-bar" id="ask-bar">
+        <input type="text" id="ask-input" maxlength="2000" autocomplete="off" aria-label="Preguntar sobre todas las cartas"
           placeholder="¿Qué vence este mes? ¿Cuánto debo? Suéltalo…">
-        <button class="btn primario" type="submit">Preguntar</button>
+        <button class="btn primary" type="submit">Preguntar</button>
       </form>
-      <button class="enlace" type="button" id="ver-preg" hidden></button>
+      <button class="link-btn" type="button" id="see-questions" hidden></button>
       <h2>Busco por etiquetas en un <em>dos por tres</em>.</h2>
       <div class="tags" id="tags"></div>
     </div>
-    <div class="lista" id="lista"></div>
-    <p class="vacio" id="nada" hidden>Nada con ese chisme.</p>
+    <div class="letter-list" id="letter-list"></div>
+    <p class="empty" id="no-match" hidden>Nada con ese chisme.</p>
   </section>
 
   <ol class="skills" id="skills">
@@ -385,38 +384,38 @@
   </ol>
   </div>
 
-  <!-- Espera: mientras Claude lee la carta. Cuando termina, te lleva a ella. -->
-  <div class="vista" id="v-espera" hidden>
-    <section class="espera">
-      <svg class="sobre-grande" viewBox="0 0 64 64" aria-hidden="true">
+  <!-- Waiting: while Claude reads the letter. When it finishes, it takes you to the letter. -->
+  <div class="view" id="view-waiting" hidden>
+    <section class="waiting">
+      <svg class="big-envelope" viewBox="0 0 64 64" aria-hidden="true">
         <rect x="4" y="12" width="56" height="42" rx="7" fill="#e4572e"/>
         <path d="M4 20 L32 40 L60 20" fill="none" stroke="#22201a" stroke-width="2.5" stroke-linejoin="round" opacity=".35"/>
         <circle cx="22" cy="28" r="9.5" fill="#fff"/>
         <circle cx="42" cy="28" r="9.5" fill="#fff"/>
-        <circle class="pupil" id="pl2" cx="22" cy="28" r="4.2" fill="#22201a"/>
-        <circle class="pupil" id="pr2" cx="42" cy="28" r="4.2" fill="#22201a"/>
+        <circle class="pupil" id="big-pupil-l" cx="22" cy="28" r="4.2" fill="#22201a"/>
+        <circle class="pupil" id="big-pupil-r" cx="42" cy="28" r="4.2" fill="#22201a"/>
       </svg>
-      <h2 id="espera-t" tabindex="-1" role="status">Chismoseando<span class="puntos" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
-      <p class="espera-frase" id="espera-frase"></p>
-      <p class="espera-estado" id="espera-estado"></p>
-      <div class="acc" id="espera-acc" hidden></div>
-      <button class="enlace" type="button" id="espera-volver">Volver al inicio (la carta te espera en la lista)</button>
+      <h2 id="waiting-title" tabindex="-1" role="status">Chismoseando<span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
+      <p class="waiting-line" id="waiting-line"></p>
+      <p class="waiting-status" id="waiting-status"></p>
+      <div class="actions" id="waiting-actions" hidden></div>
+      <button class="link-btn" type="button" id="waiting-home">Volver al inicio (la carta te espera en la lista)</button>
     </section>
   </div>
 
-  <!-- Carta abierta, en su propia página -->
-  <div class="vista" id="v-carta" hidden></div>
+  <!-- A letter, open on its own page -->
+  <div class="view" id="view-letter" hidden></div>
 </main>
 
 <footer>
   chismeando desde <code>{{HOSTNAME}}</code> &middot; lo que se cuenta aquí no sale de casa
 </footer>
 
-<dialog id="memdlg"></dialog>
+<dialog id="memory-dialog"></dialog>
 
 <script>
-  // Frases: una al azar al cargar; tocar la frase cambia a otra.
-  const frases = [
+  // Taglines: a random one on load; tapping it switches to another one.
+  const TAGLINES = [
     "Del alemán al cubano, sin pasar por la vergüenza.",
     "Ni el Finanzamt se me escapa.",
     "Yo leo lo que tú no entiendes, y además lo cuento.",
@@ -426,341 +425,339 @@
     "Te traigo la bolá, con sello y todo.",
     "El único chismoso con el que sí puedes contar."
   ];
-  const sub = document.getElementById("sub");
-  let i = Math.floor(Math.random() * frases.length);
-  const mostrar = () => { sub.textContent = frases[i]; i = (i + 1) % frases.length; };
-  mostrar();
-  sub.addEventListener("click", mostrar);
+  const tagline = document.getElementById("tagline");
+  let taglineIdx = Math.floor(Math.random() * TAGLINES.length);
+  const showTagline = () => { tagline.textContent = TAGLINES[taglineIdx]; taglineIdx = (taglineIdx + 1) % TAGLINES.length; };
+  showTagline();
+  tagline.addEventListener("click", showTagline);
 
-  // Ojos que siguen el cursor (o el dedo)
-  const pupilas = [
-    [document.getElementById("pl"), 22, 28],
-    [document.getElementById("pr"), 42, 28],
-    [document.getElementById("pl2"), 22, 28],   // los del sobre grande de la pantalla de espera
-    [document.getElementById("pr2"), 42, 28]
+  // Eyes that follow the cursor (or the finger)
+  const pupils = [
+    [document.getElementById("pupil-l"), 22, 28],
+    [document.getElementById("pupil-r"), 42, 28],
+    [document.getElementById("big-pupil-l"), 22, 28],   // the ones of the big envelope on the waiting screen
+    [document.getElementById("big-pupil-r"), 42, 28]
   ];
-  let ultimoPuntero = 0;
-  const mirar = (x, y) => {
-    for (const [el, cx, cy] of pupilas) {
-      const r = el.ownerSVGElement.getBoundingClientRect();
+  let lastPointerAt = 0;
+  const lookAt = (x, y) => {
+    for (const [pupil, cx, cy] of pupils) {
+      const r = pupil.ownerSVGElement.getBoundingClientRect();
       const px = r.left + (cx / 64) * r.width;
       const py = r.top + (cy / 64) * r.height;
       const a = Math.atan2(y - py, x - px);
       const d = Math.min(4, Math.hypot(x - px, y - py) / 40);
-      el.style.transform = `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px)`;
+      pupil.style.transform = `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px)`;
     }
   };
-  addEventListener("pointermove", e => { ultimoPuntero = Date.now(); mirar(e.clientX, e.clientY); });
+  addEventListener("pointermove", e => { lastPointerAt = Date.now(); lookAt(e.clientX, e.clientY); });
 
-  // ---------- Cartas ----------
+  // ---------- Letters ----------
   const $ = id => document.getElementById(id);
-  const el = (tag, props = {}, ...hijos) => {
-    const n = Object.assign(document.createElement(tag), props);
-    for (const h of hijos.flat()) if (h != null) n.append(h);
-    return n;
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    for (const child of children.flat()) if (child != null) node.append(child);
+    return node;
   };
   const drop = $("drop"), file = $("file"), reply = $("reply");
-  const estado = { cartas: [], tag: "", timer: null };
+  const state = { letters: [], tag: "", timer: null };
+  const URGENCY_LABEL = { high: "alta", medium: "media", low: "baja" };  // what the person reads
 
-  const decir = (txt, error = false) => { reply.textContent = txt; reply.classList.toggle("err", error); };
+  const say = (text, isError = false) => { reply.textContent = text; reply.classList.toggle("error", isError); };
 
-  // ---------- Bandeja ----------
-  // Los archivos que elijas (fotos de cada página, varios PDF…) esperan aquí. No se manda nada hasta
-  // "Listo, chismosea", y entonces todos cuentan como UNA misma carta, en el orden de la bandeja.
-  const MAX_ARCHIVOS = 20;
-  const bandeja = [];   // { file, url }
-  const bandejaEl = $("bandeja"), bandLista = $("band-lista"), bandListo = $("band-listo");
-  let subiendo = false;
-  const tam = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  // ---------- Tray ----------
+  // The files you pick (a photo per page, several PDFs...) wait here. Nothing is sent until
+  // "Listo, chismosea", and then all of them are ONE single letter, in tray order.
+  const MAX_FILES = 20;
+  const tray = [];   // { file, url }
+  const trayEl = $("tray"), trayList = $("tray-list"), trayGo = $("tray-go");
+  let uploading = false;
+  const fmtSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 
-  function pintarBandeja() {
-    bandejaEl.hidden = bandeja.length === 0;
-    $("band-n").textContent = `(${bandeja.length} ${bandeja.length === 1 ? "archivo" : "archivos"})`;
-    bandLista.replaceChildren(...bandeja.map((it, i) => el("li", {},
+  function renderTray() {
+    trayEl.hidden = tray.length === 0;
+    $("tray-count").textContent = `(${tray.length} ${tray.length === 1 ? "archivo" : "archivos"})`;
+    trayList.replaceChildren(...tray.map((item, i) => el("li", {},
       el("span", { className: "num", textContent: i + 1 }),
-      it.url ? el("img", { className: "mini", src: it.url, alt: "" }) : el("span", { className: "mini", textContent: "PDF" }),
-      el("span", { className: "nom" }, el("b", { textContent: it.file.name }), el("small", { textContent: tam(it.file.size) })),
-      el("button", { className: "ico", type: "button", title: "Subir", ariaLabel: "Subir un puesto", textContent: "↑", disabled: subiendo || i === 0, onclick: () => mover(i, -1) }),
-      el("button", { className: "ico", type: "button", title: "Bajar", ariaLabel: "Bajar un puesto", textContent: "↓", disabled: subiendo || i === bandeja.length - 1, onclick: () => mover(i, 1) }),
-      el("button", { className: "ico", type: "button", title: "Quitar", ariaLabel: "Quitar de la bandeja", textContent: "✕", disabled: subiendo, onclick: () => quitar(i) }))));
-    bandListo.disabled = $("band-mas").disabled = $("band-vaciar").disabled = subiendo;
-    bandListo.textContent = subiendo ? "Subiendo…" : "Listo, chismosea";
+      item.url ? el("img", { className: "thumb", src: item.url, alt: "" }) : el("span", { className: "thumb", textContent: "PDF" }),
+      el("span", { className: "file-name" }, el("b", { textContent: item.file.name }), el("small", { textContent: fmtSize(item.file.size) })),
+      el("button", { className: "icon-btn", type: "button", title: "Subir", ariaLabel: "Subir un puesto", textContent: "↑", disabled: uploading || i === 0, onclick: () => moveItem(i, -1) }),
+      el("button", { className: "icon-btn", type: "button", title: "Bajar", ariaLabel: "Bajar un puesto", textContent: "↓", disabled: uploading || i === tray.length - 1, onclick: () => moveItem(i, 1) }),
+      el("button", { className: "icon-btn", type: "button", title: "Quitar", ariaLabel: "Quitar de la bandeja", textContent: "✕", disabled: uploading, onclick: () => removeItem(i) }))));
+    trayGo.disabled = $("tray-add").disabled = $("tray-clear").disabled = uploading;
+    trayGo.textContent = uploading ? "Subiendo…" : "Listo, chismosea";
   }
-  function mover(i, d) { [bandeja[i], bandeja[i + d]] = [bandeja[i + d], bandeja[i]]; pintarBandeja(); }
-  function quitar(i) { const [it] = bandeja.splice(i, 1); if (it.url) URL.revokeObjectURL(it.url); pintarBandeja(); }
-  function vaciarBandeja() { for (const it of bandeja.splice(0)) if (it.url) URL.revokeObjectURL(it.url); pintarBandeja(); }
+  function moveItem(i, delta) { [tray[i], tray[i + delta]] = [tray[i + delta], tray[i]]; renderTray(); }
+  function removeItem(i) { const [item] = tray.splice(i, 1); if (item.url) URL.revokeObjectURL(item.url); renderTray(); }
+  function clearTray() { for (const item of tray.splice(0)) if (item.url) URL.revokeObjectURL(item.url); renderTray(); }
 
-  function agregar(archivos) {
-    if (subiendo) return;
-    let rechazados = 0, sobran = 0;
-    for (const f of archivos) {
+  function addFiles(files) {
+    if (uploading) return;
+    let rejected = 0, overflow = 0;
+    for (const f of files) {
       const ok = f.type.startsWith("image/") || f.type === "application/pdf" || /\.(pdf|png|jpe?g|webp|gif)$/i.test(f.name);
-      if (!ok) { rechazados++; continue; }
-      if (bandeja.length >= MAX_ARCHIVOS) { sobran++; continue; }
-      bandeja.push({ file: f, url: f.type.startsWith("image/") ? URL.createObjectURL(f) : "" });
+      if (!ok) { rejected++; continue; }
+      if (tray.length >= MAX_FILES) { overflow++; continue; }
+      tray.push({ file: f, url: f.type.startsWith("image/") ? URL.createObjectURL(f) : "" });
     }
-    pintarBandeja();
-    if (rechazados) decir("Eso no es PDF ni foto, lo dejé fuera.", true);
-    else if (sobran) decir(`La bandeja aguanta ${MAX_ARCHIVOS} archivos; el resto se quedó fuera.`, true);
-    else decir(bandeja.length ? "En la bandeja. Añade más páginas o dale a «Listo, chismosea»." : "");
+    renderTray();
+    if (rejected) say("Eso no es PDF ni foto, lo dejé fuera.", true);
+    else if (overflow) say(`La bandeja aguanta ${MAX_FILES} archivos; el resto se quedó fuera.`, true);
+    else say(tray.length ? "En la bandeja. Añade más páginas o dale a «Listo, chismosea»." : "");
   }
 
-  // Las fotos del móvil pesan mucho: las achico antes de subirlas (sigue leyéndose perfecto).
-  async function aligerar(f) {
+  // Phone photos are heavy: shrink them before uploading (they are still perfectly readable).
+  async function shrinkImage(f) {
     if (!f.type.startsWith("image/") || f.type === "image/gif" || f.size < 1.5 * 1048576) return f;
     try {
-      const bmp = await createImageBitmap(f);  // aplica la orientación de la foto
-      const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
-      const cv = document.createElement("canvas");
-      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
-      const g = cv.getContext("2d");
-      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
-      g.drawImage(bmp, 0, 0, cv.width, cv.height);
-      const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", .86));
+      const bitmap = await createImageBitmap(f);  // applies the orientation of the photo
+      const k = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * k); canvas.height = Math.round(bitmap.height * k);
+      const g = canvas.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, canvas.width, canvas.height);
+      g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(r => canvas.toBlob(r, "image/jpeg", .86));
       if (!blob || blob.size >= f.size) return f;
       return new File([blob], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
     } catch { return f; }
   }
 
-  async function subir() {
-    if (!bandeja.length || subiendo) return;
-    subiendo = true; pintarBandeja();
-    decir(bandeja.length > 1 ? `Chismeando tus ${bandeja.length} archivos como una sola carta…` : `Chismeando «${bandeja[0].file.name}»…`);
+  async function upload() {
+    if (!tray.length || uploading) return;
+    uploading = true; renderTray();
+    say(tray.length > 1 ? `Chismeando tus ${tray.length} archivos como una sola carta…` : `Chismeando «${tray[0].file.name}»…`);
     try {
-      const fs = [];
-      for (const it of bandeja) fs.push(await aligerar(it.file));
-      const r = await fetch("/api/cartas", {
+      const files = [];
+      for (const item of tray) files.push(await shrinkImage(item.file));
+      const r = await fetch("/api/letters", {
         method: "POST",
-        headers: { "X-Archivos": encodeURIComponent(JSON.stringify(fs.map(f => ({ n: f.name, t: f.size })))) },
-        body: new Blob(fs)
+        headers: { "X-Files": encodeURIComponent(JSON.stringify(files.map(f => ({ name: f.name, size: f.size })))) },
+        body: new Blob(files)
       });
-      const d = await r.json();
-      if (!r.ok) { decir(d.error || "No pude recibirla.", true); return; }  // la bandeja se queda para reintentar
-      vaciarBandeja();
-      decir("Recibida. Dame unos segundos que la estoy leyendo.");
-      location.hash = "#/chismoseando/" + d.id;  // pantalla de espera; al terminar te lleva a la carta
-    } catch { decir("Se cortó la conexión con El Chismoso.", true); }
-    finally { subiendo = false; pintarBandeja(); }
+      const data = await r.json();
+      if (!r.ok) { say(data.error || "No pude recibirla.", true); return; }  // the tray stays, to try again
+      clearTray();
+      say("Recibida. Dame unos segundos que la estoy leyendo.");
+      location.hash = "#/waiting/" + data.id;  // waiting screen; when it finishes it takes you to the letter
+    } catch { say("Se cortó la conexión con El Chismoso.", true); }
+    finally { uploading = false; renderTray(); }
   }
-  file.addEventListener("change", () => { agregar([...file.files]); file.value = ""; });
+  file.addEventListener("change", () => { addFiles([...file.files]); file.value = ""; });
   ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", e => agregar([...e.dataTransfer.files]));
-  $("band-mas").addEventListener("click", () => file.click());
-  $("band-vaciar").addEventListener("click", () => { vaciarBandeja(); decir(""); });
-  bandListo.addEventListener("click", subir);
-  addEventListener("beforeunload", e => { if (bandeja.length) e.preventDefault(); });
+  drop.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
+  $("tray-add").addEventListener("click", () => file.click());
+  $("tray-clear").addEventListener("click", () => { clearTray(); say(""); });
+  trayGo.addEventListener("click", upload);
+  addEventListener("beforeunload", e => { if (tray.length) e.preventDefault(); });
 
-  async function cargar() {
-    clearTimeout(estado.timer);
-    try { estado.cartas = await (await fetch("/api/cartas")).json(); } catch { return; }
-    pintar();
-    const pendientes = estado.cartas.filter(c => c.estado === "en_cola" || c.estado === "procesando");
-    if (pendientes.length) estado.timer = setTimeout(cargar, 3000);
-    else if (reply.textContent.startsWith("Recibida")) decir("Listo, ya me enteré de todo. Mírala abajo.");
+  async function loadLetters() {
+    clearTimeout(state.timer);
+    try { state.letters = await (await fetch("/api/letters")).json(); } catch { return; }
+    renderLibrary();
+    const pending = state.letters.filter(c => c.status === "queued" || c.status === "processing");
+    if (pending.length) state.timer = setTimeout(loadLetters, 3000);
+    else if (reply.textContent.startsWith("Recibida")) say("Listo, ya me enteré de todo. Mírala abajo.");
   }
 
-  function pintar() {
-    const cs = estado.cartas;
-    $("biblioteca").hidden = cs.length === 0;
-    $("skills").hidden = cs.length > 0;
-    const tags = [...new Set(cs.flatMap(c => c.etiquetas))].sort();
-    if (estado.tag && !tags.includes(estado.tag)) estado.tag = "";
+  function renderLibrary() {
+    const letters = state.letters;
+    $("library").hidden = letters.length === 0;
+    $("skills").hidden = letters.length > 0;
+    const tags = [...new Set(letters.flatMap(c => c.tags))].sort();
+    if (state.tag && !tags.includes(state.tag)) state.tag = "";
     $("tags").replaceChildren(...tags.map(t => el("button", {
-      className: "tag" + (t === estado.tag ? " on" : ""), type: "button", textContent: "#" + t,
-      onclick: () => { estado.tag = estado.tag === t ? "" : t; pintar(); }
+      className: "tag" + (t === state.tag ? " on" : ""), type: "button", textContent: "#" + t,
+      onclick: () => { state.tag = state.tag === t ? "" : t; renderLibrary(); }
     })));
-    const vis = cs.filter(c => !estado.tag || c.etiquetas.includes(estado.tag));
-    $("nada").hidden = vis.length > 0 || cs.length === 0;
-    $("lista").replaceChildren(...vis.map(tarjeta));
+    const visible = letters.filter(c => !state.tag || c.tags.includes(state.tag));
+    $("no-match").hidden = visible.length > 0 || letters.length === 0;
+    $("letter-list").replaceChildren(...visible.map(letterCard));
   }
 
-  // Un documento suelto (📄) o un grupo de varios archivos que forman una sola carta (📑 N)
-  function insignia(archivos) {
-    const n = (archivos || []).length;
-    return el("span", { className: "docs" + (n > 1 ? " grupo" : ""),
+  // A single document (📄) or a group of several files that make up one letter (📑 N)
+  function docBadge(files) {
+    const n = (files || []).length;
+    return el("span", { className: "doc-badge" + (n > 1 ? " group" : ""),
       title: n > 1 ? `Una carta hecha de ${n} archivos` : "Un solo documento",
       textContent: n > 1 ? `📑 ${n} archivos` : "📄 1 documento" });
   }
 
-  function tarjeta(c) {
-    const listo = c.estado === "listo";
-    const sub = listo ? [c.remitente, c.fecha_carta].filter(Boolean).join(" · ")
-      : c.estado === "error" ? "Se me atragantó: " + c.mensaje
-      : c.estado === "procesando" ? "Chismeando…" : "En la cola…";
-    return el("button", { className: "carta", type: "button", onclick: () => abrir(c.id) },
-      el("div", { className: "t" }, c.titulo || c.nombre,
-        c.urgencia ? el("span", { className: "urg " + c.urgencia, textContent: c.urgencia }) : null,
-        insignia(c.archivos)),
-      el("div", { className: "m", textContent: sub }),
-      listo ? el("p", { className: "r", textContent: c.resumen }) : null,
-      el("div", { className: "tags" }, c.etiquetas.map(t => el("span", { className: "tag", textContent: "#" + t }))));
+  function letterCard(c) {
+    const ready = c.status === "ready";
+    const meta = ready ? [c.sender, c.letter_date].filter(Boolean).join(" · ")
+      : c.status === "error" ? "Se me atragantó: " + c.message
+      : c.status === "processing" ? "Chismeando…" : "En la cola…";
+    return el("button", { className: "letter-card", type: "button", onclick: () => openLetter(c.id) },
+      el("div", { className: "card-title" }, c.title || c.name,
+        c.urgency ? el("span", { className: "urgency " + c.urgency, textContent: URGENCY_LABEL[c.urgency] || c.urgency }) : null,
+        docBadge(c.files)),
+      el("div", { className: "meta", textContent: meta }),
+      ready ? el("p", { className: "card-summary", textContent: c.summary }) : null,
+      el("div", { className: "tags" }, c.tags.map(t => el("span", { className: "tag", textContent: "#" + t }))));
   }
 
-  // Conversación con Claude. La usan el detalle de cada carta y la portada (toda la memoria).
-  // El historial vive en el servidor: cartas/<id>/chat.json o cartas/_memoria.json.
-  function crearChat({ url, activo, titulo, placeholder, largo, alCambiar }) {
-    let datos = [], timer = null;
-    const hilo = el("div", { className: "hilo" + (largo ? " largo" : "") });
-    const caja = el("textarea", { className: "extra", rows: 2, maxLength: 2000, placeholder });
-    const enviar = el("button", { className: "btn primario", type: "button", textContent: "Preguntar" });
-    const vaciar = el("button", { className: "btn", type: "button", textContent: "Vaciar historial" });
-    const AVISO = "Enter envía · Shift+Enter, línea nueva";
-    const aviso = el("small", { textContent: AVISO });
+  // Conversation with Claude. Used by the detail of each letter and by the home page (the whole memory).
+  // The history lives on the server: letters/<id>/chat.json or letters/_memory.json.
+  function createChat({ url, isActive, title, placeholder, tall, onChange }) {
+    let entries = [], timer = null;
+    const thread = el("div", { className: "thread" + (tall ? " tall" : "") });
+    const box = el("textarea", { className: "text-box", rows: 2, maxLength: 2000, placeholder });
+    const send = el("button", { className: "btn primary", type: "button", textContent: "Preguntar" });
+    const clear = el("button", { className: "btn", type: "button", textContent: "Vaciar historial" });
+    const NOTICE = "Enter envía · Shift+Enter, línea nueva";
+    const notice = el("small", { textContent: NOTICE });
 
-    const hora = e => new Date(e.fecha).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    // Cartas que Claude usó para responder (solo en las preguntas sobre toda la memoria)
-    const citas = e => {
-      const cs = (e.cartas || []).map(i => estado.cartas.find(c => c.id === i)).filter(Boolean);
-      return cs.length ? el("div", { className: "citas" }, cs.map(c => el("button", { className: "tag", type: "button",
-        title: "Abrir esta carta", textContent: "✉ " + (c.titulo || c.nombre), onclick: () => abrir(c.id) }))) : null;
+    const timeLabel = e => new Date(e.date).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    // Letters that Claude used to answer (only in the questions about the whole memory)
+    const citations = e => {
+      const cited = (e.letters || []).map(id => state.letters.find(c => c.id === id)).filter(Boolean);
+      return cited.length ? el("div", { className: "citations" }, cited.map(c => el("button", { className: "tag", type: "button",
+        title: "Abrir esta carta", textContent: "✉ " + (c.title || c.name), onclick: () => openLetter(c.id) }))) : null;
     };
-    const par = e => el("div", { className: "par" },
-      el("p", { className: "pregunta", textContent: e.pregunta }),
-      e.estado === "pendiente" ? el("p", { className: "resp pensando", textContent: "Chismeando…" })
-        : e.estado === "error" ? el("p", { className: "resp err", textContent: "Se me atragantó: " + e.mensaje })
-        : el("p", { className: "resp", textContent: e.respuesta }),
-      citas(e),
-      el("time", { textContent: hora(e) }));
+    const pair = e => el("div", { className: "pair" },
+      el("p", { className: "question", textContent: e.question }),
+      e.status === "pending" ? el("p", { className: "answer thinking", textContent: "Chismeando…" })
+        : e.status === "error" ? el("p", { className: "answer error", textContent: "Se me atragantó: " + e.message })
+        : el("p", { className: "answer", textContent: e.answer }),
+      citations(e),
+      el("time", { textContent: timeLabel(e) }));
 
-    const pintarChat = (bajar) => {
-      const espera = datos.some(e => e.estado === "pendiente");
-      hilo.hidden = vaciar.hidden = datos.length === 0;
-      hilo.replaceChildren(...datos.map(par));
-      enviar.disabled = espera;
-      enviar.textContent = espera ? "Pensando…" : "Preguntar";
-      if (alCambiar) alCambiar(datos);
-      if (!bajar) return;
-      if (largo) hilo.scrollTop = hilo.scrollHeight;
-      else if (hilo.lastElementChild) hilo.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const renderChat = (scrollDown) => {
+      const waiting = entries.some(e => e.status === "pending");
+      thread.hidden = clear.hidden = entries.length === 0;
+      thread.replaceChildren(...entries.map(pair));
+      send.disabled = waiting;
+      send.textContent = waiting ? "Pensando…" : "Preguntar";
+      if (onChange) onChange(entries);
+      if (!scrollDown) return;
+      if (tall) thread.scrollTop = thread.scrollHeight;
+      else if (thread.lastElementChild) thread.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
-    async function refrescar(bajar) {
+    async function refresh(scrollDown) {
       clearTimeout(timer);
-      if (!activo()) return;  // se cerró el diálogo o se abrió otra carta
-      try { datos = await (await fetch(url)).json(); }
-      catch { timer = setTimeout(refrescar, 4000); return; }
-      const antes = hilo.childElementCount;
-      pintarChat(bajar || datos.length !== antes);
-      if (datos.some(e => e.estado === "pendiente")) timer = setTimeout(refrescar, 2000);
+      if (!isActive()) return;  // the page was left or another letter was opened
+      try { entries = await (await fetch(url)).json(); }
+      catch { timer = setTimeout(refresh, 4000); return; }
+      const before = thread.childElementCount;
+      renderChat(scrollDown || entries.length !== before);
+      if (entries.some(e => e.status === "pending")) timer = setTimeout(refresh, 2000);
     }
-    // Sin argumento envía lo escrito en su caja; con texto (la barra de la portada) envía ese texto.
-    // Devuelve true si la pregunta salió.
-    async function preguntar(texto) {
-      const deLaBarra = typeof texto === "string";
-      const pregunta = (deLaBarra ? texto : caja.value).trim();
-      if (!pregunta || enviar.disabled) return false;
-      enviar.disabled = true;
+    // Without argument it sends what is in its box; with text (the bar of the home page) it sends that text.
+    // Returns true if the question went out.
+    async function ask(text) {
+      const fromBar = typeof text === "string";
+      const question = (fromBar ? text : box.value).trim();
+      if (!question || send.disabled) return false;
+      send.disabled = true;
       try {
-        const r = await fetch(url, { method: "POST", body: JSON.stringify({ pregunta }) });
-        if (!r.ok) { aviso.textContent = (await r.json()).error || "No pude enviarla."; enviar.disabled = false; return false; }
-        if (!deLaBarra) caja.value = "";
-        aviso.textContent = AVISO;
-        refrescar(true);
+        const r = await fetch(url, { method: "POST", body: JSON.stringify({ question }) });
+        if (!r.ok) { notice.textContent = (await r.json()).error || "No pude enviarla."; send.disabled = false; return false; }
+        if (!fromBar) box.value = "";
+        notice.textContent = NOTICE;
+        refresh(true);
         return true;
-      } catch { aviso.textContent = "Se cortó la conexión con El Chismoso."; enviar.disabled = false; return false; }
+      } catch { notice.textContent = "Se cortó la conexión con El Chismoso."; send.disabled = false; return false; }
     }
-    enviar.addEventListener("click", () => preguntar());
-    caja.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); preguntar(); } });
-    vaciar.addEventListener("click", async () => {
+    send.addEventListener("click", () => ask());
+    box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(); } });
+    clear.addEventListener("click", async () => {
       if (!confirm("¿Vaciar las preguntas y respuestas guardadas aquí?")) return;
-      await fetch(url, { method: "DELETE" }); datos = []; pintarChat();
+      await fetch(url, { method: "DELETE" }); entries = []; renderChat();
     });
-    hilo.hidden = vaciar.hidden = true;
-    const nodo = el("div", {}, titulo ? el("h4", { textContent: titulo }) : null, hilo,
-      el("div", { className: "chat-form" }, caja,
-        el("div", { className: "acc" }, el("div", { className: "acc" }, enviar, vaciar), aviso)));
-    return { nodo, refrescar, preguntar };
+    thread.hidden = clear.hidden = true;
+    const node = el("div", {}, title ? el("h4", { textContent: title }) : null, thread,
+      el("div", { className: "chat-form" }, box,
+        el("div", { className: "actions" }, el("div", { className: "actions" }, send, clear), notice)));
+    return { node, refresh, ask };
   }
 
-  // Chat de una carta, dentro de su detalle
-  function chatDe(id) {
-    const { nodo, refrescar } = crearChat({
-      url: `/api/cartas/${id}/chat`, activo: () => ruta.vista === "carta" && ruta.id === id,
-      titulo: "Pregúntale más al Chismoso",
+  // Chat of one letter, inside its page
+  function letterChat(id) {
+    const { node, refresh } = createChat({
+      url: `/api/letters/${id}/chat`, isActive: () => route.view === "letter" && route.id === id,
+      title: "Pregúntale más al Chismoso",
       placeholder: "Pregúntale algo sobre esta carta… (ej. ¿qué pasa si no pago a tiempo?)"
     });
-    // La página aún se está armando: cargar el historial justo después.
-    setTimeout(() => refrescar(false), 0);
-    return nodo;
+    // The page is still being built: load the history right after.
+    setTimeout(() => refresh(false), 0);
+    return node;
   }
 
-  // Preguntas sobre toda la memoria: la barra de la biblioteca ("Ya lo sé todo, así que pregunta") las envía y la respuesta sale en un panel.
-  const memdlg = $("memdlg"), verPreg = $("ver-preg");
-  const contar = datos => {
-    verPreg.hidden = datos.length === 0;
-    verPreg.textContent = `Ver mis preguntas anteriores (${datos.length})`;
+  // Questions about the whole memory: the library bar ("Ya lo sé todo, así que pregunta") sends them and the answer shows in a panel.
+  const memoryDialog = $("memory-dialog"), seeQuestions = $("see-questions");
+  const countQuestions = entries => {
+    seeQuestions.hidden = entries.length === 0;
+    seeQuestions.textContent = `Ver mis preguntas anteriores (${entries.length})`;
   };
-  const memoria = crearChat({
-    url: "/api/memoria/chat", activo: () => memdlg.open, largo: true, alCambiar: contar,
+  const memoryChat = createChat({
+    url: "/api/memory/chat", isActive: () => memoryDialog.open, tall: true, onChange: countQuestions,
     placeholder: "Sigue preguntando… (ej. ¿y cuál de esas es más urgente?)"
   });
-  // Icono de cerrar (una X) dibujado como SVG para que herede el color naranja
-  const iconoX = () => {
-    const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
-    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+  // Close icon (an X) drawn as SVG so it inherits the orange color
+  const closeIcon = () => {
+    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
     for (const [k, v] of Object.entries({ d: "M6 6l12 12M18 6L6 18", fill: "none", stroke: "currentColor",
-      "stroke-width": "2.6", "stroke-linecap": "round" })) p.setAttribute(k, v);
-    s.append(p); return s;
+      "stroke-width": "2.6", "stroke-linecap": "round" })) path.setAttribute(k, v);
+    svg.append(path); return svg;
   };
-  function abrirMemoria() {
-    memdlg.replaceChildren(el("div", { className: "det" },
-      el("div", { className: "cab" },
+  function openMemory() {
+    memoryDialog.replaceChildren(el("div", { className: "sheet" },
+      el("div", { className: "sheet-head" },
         el("h3", { textContent: "Chismoseando en tus cartas 🤭" }),
-        el("button", { className: "x", type: "button", title: "Cerrar", ariaLabel: "Cerrar", onclick: () => memdlg.close() }, iconoX())),
-      memoria.nodo));
-    memdlg.showModal();
-    memoria.refrescar(true);
+        el("button", { className: "close-btn", type: "button", title: "Cerrar", ariaLabel: "Cerrar", onclick: () => memoryDialog.close() }, closeIcon())),
+      memoryChat.node));
+    memoryDialog.showModal();
+    memoryChat.refresh(true);
   }
-  $("preg-bar").addEventListener("submit", async e => {
+  $("ask-bar").addEventListener("submit", async e => {
     e.preventDefault();
-    const caja = $("preg"), texto = caja.value.trim();
-    if (!texto) return;
-    abrirMemoria();
-    if (await memoria.preguntar(texto)) caja.value = "";  // si no salió, la dejo escrita en la barra
+    const input = $("ask-input"), text = input.value.trim();
+    if (!text) return;
+    openMemory();
+    if (await memoryChat.ask(text)) input.value = "";  // if it did not go out, leave it written in the bar
   });
-  verPreg.addEventListener("click", abrirMemoria);
-  memdlg.addEventListener("click", e => { if (e.target === memdlg) memdlg.close(); });
-  fetch("/api/memoria/chat").then(r => r.json()).then(contar).catch(() => {});
+  seeQuestions.addEventListener("click", openMemory);
+  memoryDialog.addEventListener("click", e => { if (e.target === memoryDialog) memoryDialog.close(); });
+  fetch("/api/memory/chat").then(r => r.json()).then(countQuestions).catch(() => {});
 
-  const seccion = (titulo, nodo) => nodo ? el("div", {}, el("h4", { textContent: titulo }), nodo) : null;
-  const lista = (items, tag = "ul") => items && items.length ? el(tag, {}, items.map(i => el("li", { textContent: i }))) : null;
-
-  // ---------- Páginas ----------
-  // La dirección dice dónde estás (así funcionan el botón Atrás y los enlaces):
-  //   #/                    inicio (la lista de cartas)
-  //   #/chismoseando/<id>   espera mientras Claude lee la carta; al terminar salta a la carta
-  //   #/carta/<id>          la carta, en su propia página
-  const abrir = id => { location.hash = "#/carta/" + id; };
-  const VISTAS = ["v-inicio", "v-espera", "v-carta"];
-  const verVista = v => { for (const n of VISTAS) $(n).hidden = n !== v; document.body.classList.toggle("espera-sola", v === "v-espera"); };
-  let ruta = { vista: "inicio", id: "" }, nav = 0, scrollInicio = 0, dentro = false;
+  // ---------- Pages ----------
+  // The address says where you are (so the Back button and links work):
+  //   #/                  home (the list of letters)
+  //   #/waiting/<id>      waiting while Claude reads the letter; when done it jumps to the letter
+  //   #/letter/<id>       the letter, on its own page
+  const openLetter = id => { location.hash = "#/letter/" + id; };
+  const VIEWS = ["view-home", "view-waiting", "view-letter"];
+  const showView = v => { for (const n of VIEWS) $(n).hidden = n !== v; document.body.classList.toggle("waiting-only", v === "view-waiting"); };
+  let route = { view: "home", id: "" }, navToken = 0, homeScroll = 0, insideApp = false;
   history.scrollRestoration = "manual";
 
-  const leerRuta = () => {
-    const m = location.hash.match(/^#\/(carta|chismoseando)\/([\w-]+)$/);
-    return m ? { vista: m[1], id: m[2] } : { vista: "inicio", id: "" };
+  const parseRoute = () => {
+    const m = location.hash.match(/^#\/(letter|waiting)\/([\w-]+)$/);
+    return m ? { view: m[1], id: m[2] } : { view: "home", id: "" };
   };
-  // "Volver": hacia atrás si venimos de otra página de esta app; si no (enlace directo), al inicio.
-  const volver = () => { if (dentro) history.back(); else location.hash = "#/"; };
+  // "Back": backwards if we came from another page of this app; otherwise (direct link), to the home page.
+  const goBack = () => { if (insideApp) history.back(); else location.hash = "#/"; };
 
-  async function navegar() {
-    const mi = ++nav, previa = ruta.vista;
-    if (previa === "inicio") scrollInicio = scrollY;
-    ruta = leerRuta();
-    if (memdlg.open) memdlg.close();
-    if (ruta.vista === "chismoseando") vistaEspera(ruta.id, mi);
-    else if (ruta.vista === "carta") await vistaCarta(ruta.id, mi);
+  async function navigate() {
+    const mine = ++navToken, previous = route.view;
+    if (previous === "home") homeScroll = scrollY;
+    route = parseRoute();
+    if (memoryDialog.open) memoryDialog.close();
+    if (route.view === "waiting") waitingView(route.id, mine);
+    else if (route.view === "letter") await letterView(route.id, mine);
     else {
       document.title = "El Chismoso";
-      verVista("v-inicio");
-      scrollTo(0, scrollInicio);
-      cargar();
+      showView("view-home");
+      scrollTo(0, homeScroll);
+      loadLetters();
     }
   }
-  addEventListener("hashchange", () => { dentro = true; navegar(); });
+  addEventListener("hashchange", () => { insideApp = true; navigate(); });
 
-  // ----- Espera -----
-  const CHISMES = [
+  // ----- Waiting -----
+  const GOSSIP_LINES = [
     "Abriendo el sobre con mucho disimulo…",
     "Leyendo la letra pequeña, que es donde está el chisme…",
     "Pasando el alemán al cubano…",
@@ -768,135 +765,138 @@
     "Poniéndole etiquetas para que no se pierda en el cajón…",
     "Ya casi, que esto se está poniendo bueno…"
   ];
-  const MIRADAS = [[-3, 0], [3, 0], [0, -2.5], [0, 2.5], [-2.5, -2], [2.5, -2], [-2.5, 2], [2.5, 2], [0, 0]];
-  const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const GLANCES = [[-3, 0], [3, 0], [0, -2.5], [0, 2.5], [-2.5, -2], [2.5, -2], [-2.5, 2], [2.5, 2], [0, 0]];
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function vistaEspera(id, mi) {
-    verVista("v-espera");
+  function waitingView(id, mine) {
+    showView("view-waiting");
     document.title = "Chismoseando… · El Chismoso";
     scrollTo(0, 0);
-    $("espera-t").firstChild.textContent = "Chismoseando";
-    $("espera-t").lastElementChild.hidden = false;  // los puntos
-    $("espera-acc").hidden = true;
-    $("espera-frase").hidden = false;
-    $("espera-estado").textContent = "";
-    $("espera-volver").hidden = false;
-    $("espera-t").focus({ preventScroll: true });
+    $("waiting-title").firstChild.textContent = "Chismoseando";
+    $("waiting-title").lastElementChild.hidden = false;  // the dots
+    $("waiting-actions").hidden = true;
+    $("waiting-line").hidden = false;
+    $("waiting-status").textContent = "";
+    $("waiting-home").hidden = false;
+    $("waiting-title").focus({ preventScroll: true });
     let k = 0;
-    const frase = () => { $("espera-frase").textContent = CHISMES[k++ % CHISMES.length]; };
-    frase();
-    // frases que cambian y ojos que miran a todos lados (si el dedo o el ratón se mueven, los siguen)
-    const reloj = setInterval(() => {
-      if (mi !== nav) return clearInterval(reloj);
-      frase();
+    const nextLine = () => { $("waiting-line").textContent = GOSSIP_LINES[k++ % GOSSIP_LINES.length]; };
+    nextLine();
+    // lines that change and eyes that look everywhere (if the finger or the mouse move, they follow it)
+    const lineTimer = setInterval(() => {
+      if (mine !== navToken) return clearInterval(lineTimer);
+      nextLine();
     }, 3500);
-    const ojos = setInterval(() => {
-      if (mi !== nav) return clearInterval(ojos);
-      if (sinMovimiento || Date.now() - ultimoPuntero < 1800) return;
-      const [dx, dy] = MIRADAS[Math.floor(Math.random() * MIRADAS.length)];
-      for (const n of ["pl2", "pr2"]) $(n).style.transform = `translate(${dx}px, ${dy}px)`;
+    const eyeTimer = setInterval(() => {
+      if (mine !== navToken) return clearInterval(eyeTimer);
+      if (reducedMotion || Date.now() - lastPointerAt < 1800) return;
+      const [dx, dy] = GLANCES[Math.floor(Math.random() * GLANCES.length)];
+      for (const n of ["big-pupil-l", "big-pupil-r"]) $(n).style.transform = `translate(${dx}px, ${dy}px)`;
     }, 1100);
 
-    const fin = (titulo, texto, botones) => {  // la carta ya no está esperando: error o no existe
-      clearInterval(reloj); clearInterval(ojos);
-      $("espera-t").firstChild.textContent = titulo;
-      $("espera-t").lastElementChild.hidden = true;
-      $("espera-frase").textContent = texto;
-      $("espera-estado").textContent = "";
-      $("espera-acc").replaceChildren(...botones);
-      $("espera-acc").hidden = false;
-      $("espera-volver").hidden = true;
+    const finish = (title, text, buttons) => {  // the letter is no longer waiting: error or it does not exist
+      clearInterval(lineTimer); clearInterval(eyeTimer);
+      $("waiting-title").firstChild.textContent = title;
+      $("waiting-title").lastElementChild.hidden = true;
+      $("waiting-line").textContent = text;
+      $("waiting-status").textContent = "";
+      $("waiting-actions").replaceChildren(...buttons);
+      $("waiting-actions").hidden = false;
+      $("waiting-home").hidden = true;
     };
-    const alInicio = () => el("button", { className: "btn", type: "button", textContent: "Volver al inicio",
+    const homeButton = () => el("button", { className: "btn", type: "button", textContent: "Volver al inicio",
       onclick: () => { location.hash = "#/"; } });
 
-    async function sondear() {
-      if (mi !== nav) return;
+    async function poll() {
+      if (mine !== navToken) return;
       let c = null;
       try {
-        const r = await fetch("/api/cartas/" + id);
-        if (r.status === 404) return fin("Esa carta ya no está", "Parece que la borraron mientras la leía.", [alInicio()]);
+        const r = await fetch("/api/letters/" + id);
+        if (r.status === 404) return finish("Esa carta ya no está", "Parece que la borraron mientras la leía.", [homeButton()]);
         c = await r.json();
-      } catch { /* sin conexión un momento: se reintenta */ }
-      if (mi !== nav) return;
-      if (c && c.estado === "listo") {
-        if (reply.textContent.startsWith("Recibida")) decir("");
-        location.replace("#/carta/" + id);  // reemplaza: "Atrás" no vuelve a la espera
+      } catch { /* no connection for a moment: try again */ }
+      if (mine !== navToken) return;
+      if (c && c.status === "ready") {
+        if (reply.textContent.startsWith("Recibida")) say("");
+        location.replace("#/letter/" + id);  // replaces: "Back" does not return to the waiting screen
         return;
       }
-      if (c && c.estado === "error") {
-        return fin("Se me atragantó", c.mensaje || "No pude leerla.", [
-          el("button", { className: "btn primario", type: "button", textContent: "Reintentar", onclick: async () => {
-            await fetch(`/api/cartas/${id}/reintentar`, { method: "POST" }); navegar(); } }),
-          alInicio()]);
+      if (c && c.status === "error") {
+        return finish("Se me atragantó", c.message || "No pude leerla.", [
+          el("button", { className: "btn primary", type: "button", textContent: "Reintentar", onclick: async () => {
+            await fetch(`/api/letters/${id}/retry`, { method: "POST" }); navigate(); } }),
+          homeButton()]);
       }
-      if (c) $("espera-estado").textContent = c.estado === "en_cola" ? "Esperando mi turno: hay otra carta antes" : "Leyendo tu carta…";
-      setTimeout(sondear, 2000);
+      if (c) $("waiting-status").textContent = c.status === "queued" ? "Esperando mi turno: hay otra carta antes" : "Leyendo tu carta…";
+      setTimeout(poll, 2000);
     }
-    sondear();
+    poll();
   }
-  $("espera-volver").addEventListener("click", () => { location.hash = "#/"; });
+  $("waiting-home").addEventListener("click", () => { location.hash = "#/"; });
 
-  // ----- Carta -----
-  async function vistaCarta(id, mi) {
+  // ----- Letter -----
+  const section = (title, node) => node ? el("div", {}, el("h4", { textContent: title }), node) : null;
+  const listOf = (items, tag = "ul") => items && items.length ? el(tag, {}, items.map(i => el("li", { textContent: i }))) : null;
+
+  async function letterView(id, mine) {
     let c;
     try {
-      const r = await fetch("/api/cartas/" + id);
+      const r = await fetch("/api/letters/" + id);
       if (!r.ok) throw new Error();
       c = await r.json();
     } catch {
-      if (mi !== nav) return;
-      verVista("v-carta");
-      $("v-carta").replaceChildren(el("div", { className: "det pagina" },
+      if (mine !== navToken) return;
+      showView("view-letter");
+      $("view-letter").replaceChildren(el("div", { className: "sheet page" },
         el("h3", { textContent: "No encuentro esa carta" }),
         el("p", { textContent: "Puede que la hayan borrado." }),
-        el("div", { className: "acc" }, el("button", { className: "btn", type: "button", textContent: "Volver a mis cartas", onclick: volver }))));
+        el("div", { className: "actions" }, el("button", { className: "btn", type: "button", textContent: "Volver a mis cartas", onclick: goBack }))));
       return;
     }
-    if (mi !== nav) return;
-    // Si todavía la están leyendo, que espere con el sobre en vez de enseñarle una carta vacía
-    if (c.estado === "en_cola" || c.estado === "procesando") { location.replace("#/chismoseando/" + id); return; }
-    pintarCarta(c);
-    verVista("v-carta");
-    document.title = (c.resultado?.titulo || c.nombre) + " · El Chismoso";
+    if (mine !== navToken) return;
+    // If it is still being read, wait with the envelope instead of showing an empty letter
+    if (c.status === "queued" || c.status === "processing") { location.replace("#/waiting/" + id); return; }
+    renderLetter(c);
+    showView("view-letter");
+    document.title = (c.result?.title || c.name) + " · El Chismoso";
     scrollTo(0, 0);
   }
 
-  function pintarCarta(c) {
-    const id = c.id, r = c.resultado;
-    const acciones = el("div", { className: "acc" },
-      ...(c.archivos.length > 1 ? c.archivos.map((nombre, i) => el("a", { className: "btn", href: `/api/cartas/${id}/original?n=${i + 1}`,
-        target: "_blank", title: nombre, textContent: `Original ${i + 1}` }))
-        : [el("a", { className: "btn", href: `/api/cartas/${id}/original`, target: "_blank", textContent: "Ver original" })]),
-      c.estado === "error" ? el("button", { className: "btn", type: "button", textContent: "Reintentar",
-        onclick: async () => { await fetch(`/api/cartas/${id}/reintentar`, { method: "POST" }); location.replace("#/chismoseando/" + id); } }) : null,
-      el("button", { className: "btn peligro", type: "button", textContent: "Borrar",
+  function renderLetter(c) {
+    const id = c.id, r = c.result;
+    const buttons = el("div", { className: "actions" },
+      ...(c.files.length > 1 ? c.files.map((name, i) => el("a", { className: "btn", href: `/api/letters/${id}/original?n=${i + 1}`,
+        target: "_blank", title: name, textContent: `Original ${i + 1}` }))
+        : [el("a", { className: "btn", href: `/api/letters/${id}/original`, target: "_blank", textContent: "Ver original" })]),
+      c.status === "error" ? el("button", { className: "btn", type: "button", textContent: "Reintentar",
+        onclick: async () => { await fetch(`/api/letters/${id}/retry`, { method: "POST" }); location.replace("#/waiting/" + id); } }) : null,
+      el("button", { className: "btn danger", type: "button", textContent: "Borrar",
         onclick: async () => {
           if (!confirm("¿Borrar esta carta y todo lo que saqué de ella? No se puede deshacer.")) return;
-          await fetch("/api/cartas/" + id, { method: "DELETE" }); location.replace("#/");
+          await fetch("/api/letters/" + id, { method: "DELETE" }); location.replace("#/");
         } }),
-      el("button", { className: "btn", type: "button", textContent: "Volver", onclick: volver }));
-    const cuerpo = r ? [
-      el("h3", { textContent: r.titulo }),
-      el("div", { className: "m", style: "color:var(--muted);font-size:.85rem",
-        textContent: [r.remitente, r.tipo, r.fecha_carta].filter(Boolean).join(" · ") }),
-      el("div", { className: "tags" }, insignia(c.archivos)),
-      el("div", { className: "tags" }, r.urgencia ? el("span", { className: "urg " + r.urgencia, textContent: "urgencia " + r.urgencia }) : null,
-        r.etiquetas.map(t => el("span", { className: "tag", textContent: "#" + t }))),
-      seccion("En corto", el("p", { textContent: r.resumen })),
-      seccion("Lo importante", lista(r.puntos_clave)),
-      seccion("Plazos", lista(r.plazos.map(p => `${p.fecha}: ${p.descripcion}`))),
-      seccion("Dinero", lista(r.montos.map(m => `${m.importe}: ${m.descripcion}`))),
-      seccion("Qué hacer", lista(r.acciones, "ol")),
-      seccion("Traducción completa", el("pre", { textContent: r.traduccion })),
-      chatDe(id)
-    ] : [el("h3", { textContent: c.nombre }), el("p", { textContent: c.estado === "error" ? "Se me atragantó: " + c.mensaje : "Todavía la estoy leyendo…" })];
-    $("v-carta").replaceChildren(el("div", { className: "det pagina" },
-      el("div", { className: "barra-carta" }, el("button", { className: "btn", type: "button", textContent: "← Mis cartas", onclick: volver })),
-      ...cuerpo, acciones));
+      el("button", { className: "btn", type: "button", textContent: "Volver", onclick: goBack }));
+    const body = r ? [
+      el("h3", { textContent: r.title }),
+      el("div", { className: "meta", style: "color:var(--muted);font-size:.85rem",
+        textContent: [r.sender, r.type, r.letter_date].filter(Boolean).join(" · ") }),
+      el("div", { className: "tags" }, docBadge(c.files)),
+      el("div", { className: "tags" }, r.urgency ? el("span", { className: "urgency " + r.urgency, textContent: "urgencia " + (URGENCY_LABEL[r.urgency] || r.urgency) }) : null,
+        r.tags.map(t => el("span", { className: "tag", textContent: "#" + t }))),
+      section("En corto", el("p", { textContent: r.summary })),
+      section("Lo importante", listOf(r.key_points)),
+      section("Plazos", listOf(r.deadlines.map(d => `${d.date}: ${d.description}`))),
+      section("Dinero", listOf(r.amounts.map(a => `${a.amount}: ${a.description}`))),
+      section("Qué hacer", listOf(r.actions, "ol")),
+      section("Traducción completa", el("pre", { textContent: r.translation })),
+      letterChat(id)
+    ] : [el("h3", { textContent: c.name }), el("p", { textContent: c.status === "error" ? "Se me atragantó: " + c.message : "Todavía la estoy leyendo…" })];
+    $("view-letter").replaceChildren(el("div", { className: "sheet page" },
+      el("div", { className: "letter-bar" }, el("button", { className: "btn", type: "button", textContent: "← Mis cartas", onclick: goBack })),
+      ...body, buttons));
   }
 
-  navegar();
+  navigate();
 </script>
 </body>
 </html>

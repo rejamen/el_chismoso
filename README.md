@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icono.svg" alt="El Chismoso" width="120">
+  <img src="assets/icon.svg" alt="El Chismoso" width="120">
 </p>
 
 <h1 align="center">El Chismoso</h1>
@@ -51,32 +51,32 @@ de debajo siguen sirviendo para filtrar la lista de cartas.
 ## Cómo funciona
 
 <p align="center">
-  <img src="assets/flujo.svg" alt="Flujo: navegador, servidor, Claude Code y resultado; las reglas alimentan a Claude" width="900">
+  <img src="assets/flow.svg" alt="Flujo: navegador, servidor, Claude Code y resultado; las reglas alimentan a Claude" width="900">
 </p>
 
 - **Sin OCR y sin API de pago por uso.** La lectura la hace Claude Code en modo
   sin pantalla (`claude -p`) con tu suscripción de Claude. Lee PDF y fotos
   (pdf, png, jpg, jpeg, webp, gif; hasta 25 MB cada uno y 20 por carta).
 - **Las reglas son archivos de texto**, sin tocar código:
-  [`reglas/general.md`](reglas/general.md) manda al leer cada carta (cómo
+  [`rules/letter.md`](rules/letter.md) manda al leer cada carta (cómo
   traducir, qué resaltar, qué etiquetas usar) y
-  [`reglas/preguntas.md`](reglas/preguntas.md) manda en las preguntas sobre una
-  carta y [`reglas/memoria.md`](reglas/memoria.md) en las preguntas sobre todas
+  [`rules/questions.md`](rules/questions.md) manda en las preguntas sobre una
+  carta y [`rules/memory.md`](rules/memory.md) en las preguntas sobre todas
   (por ejemplo, que filtre primero por etiquetas).
 - **Las preguntas parten de lo ya extraído.** Claude responde primero desde el
   análisis guardado de cada carta y solo vuelve a leer la original si la
   respuesta no está ahí. Claude solo lee: no puede borrar ni modificar tus cartas.
 - **Solo habla de tus cartas.** Si le pides una poesía, un script o una receta,
   se disculpa con su gracia y te devuelve a lo suyo. Esa regla vive en
-  `reglas/memoria.md` y `reglas/preguntas.md`, y la puedes ajustar.
+  `rules/memory.md` y `rules/questions.md`, y la puedes ajustar.
 - **Claude solo puede leer**: la carpeta de la carta, o la de todas tus cartas
   cuando le preguntas por la biblioteca entera. No ejecuta comandos, no escribe
   archivos y no sale a internet. Y las reglas le dicen que lo que pone la carta
   son *datos*, nunca órdenes.
-- **Sin base de datos**: cada carta es una carpeta en `cartas/` con el original,
+- **Sin base de datos**: cada carta es una carpeta en `letters/` con el original,
   su estado, su resultado y el historial de preguntas (`chat.json`). Si la carta
   llegó en varios archivos, se guardan todos (`original-01.jpg`, `original-02.pdf`…). Las
-  preguntas sobre toda la memoria van en `cartas/_memoria.json`. Fácil de
+  preguntas sobre toda la memoria van en `letters/_memory.json`. Fácil de
   respaldar, fácil de entender.
 - **Solo biblioteca estándar de Python**: nada que instalar con `pip`.
 - Se anuncia en la red como **`chismoso.local`** (mDNS con Avahi), así que no
@@ -85,19 +85,19 @@ de debajo siguen sirviendo para filtrar la lista de cartas.
 ## Cómo luce
 
 <p align="center">
-  <img src="assets/capturas/portada.png" alt="Portada de El Chismoso: zona para soltar cartas, barra para preguntar, etiquetas y biblioteca, con el icono de documento suelto o de grupo en cada tarjeta" width="460">
+  <img src="assets/screenshots/home.png" alt="Portada de El Chismoso: zona para soltar cartas, barra para preguntar, etiquetas y biblioteca, con el icono de documento suelto o de grupo en cada tarjeta" width="460">
   &nbsp;
-  <img src="assets/capturas/bandeja.png" alt="La bandeja: tres fotos de una carta de varias páginas esperando el botón Listo, chismosea" width="460">
+  <img src="assets/screenshots/tray.png" alt="La bandeja: tres fotos de una carta de varias páginas esperando el botón Listo, chismosea" width="460">
 </p>
 
 <p align="center">
-  <img src="assets/capturas/detalle.png" alt="Detalle de una carta: en corto, lo importante, plazos, dinero y qué hacer" width="460">
+  <img src="assets/screenshots/detail.png" alt="Detalle de una carta: en corto, lo importante, plazos, dinero y qué hacer" width="460">
   &nbsp;
-  <img src="assets/capturas/chat.png" alt="Dentro de una carta, el cuadro para preguntarle más al Chismoso, con su historial" width="460">
+  <img src="assets/screenshots/chat.png" alt="Dentro de una carta, el cuadro para preguntarle más al Chismoso, con su historial" width="460">
 </p>
 
 <p align="center">
-  <img src="assets/capturas/memoria.png" alt="Pop-up para preguntar por todas las cartas a la vez, con su historial" width="460">
+  <img src="assets/screenshots/memory.png" alt="Pop-up para preguntar por todas las cartas a la vez, con su historial" width="460">
 </p>
 
 <p align="center"><sub>
@@ -197,20 +197,20 @@ tamaño. El resultado aparece solo en la biblioteca.
 Para quitarlo: `sudo ./deploy/install.sh --uninstall`.
 
 Notas:
-- Si cambias `app/server.py` o `app/procesar.py`, reinicia con
+- Si cambias `app/server.py` o `app/processing.py`, reinicia con
   `sudo systemctl restart chismoso`. La página (`app/static/index.html`) y las
-  reglas (`reglas/*.md`) se leen en cada uso, sin reiniciar.
+  reglas (`rules/*.md`) se leen en cada uso, sin reiniciar.
 - Los registros: `journalctl -u chismoso -f`.
 - Dentro de las reglas y de la página todo está en español; si tus cartas no
-  son en alemán, cambia `reglas/general.md` (y las reglas de las preguntas).
+  son en alemán, cambia `rules/letter.md` (y las reglas de las preguntas).
 
 ### Que no se apague con la tapa cerrada
 
 Si lo corres en un portátil:
 
 ```bash
-sudo ./deploy/siempre-activo.sh             # tapa cerrada = sigue encendido
-sudo ./deploy/siempre-activo.sh --revertir  # deshacerlo
+sudo ./deploy/always-on.sh             # tapa cerrada = sigue encendido
+sudo ./deploy/always-on.sh --revert  # deshacerlo
 ```
 
 Ignora el cierre de tapa y la suspensión por inactividad, y apaga el ahorro de
@@ -220,7 +220,7 @@ se acabe la batería.
 ## Probar sin instalar
 
 ```bash
-CHISMOSO_PORT=8080 CHISMOSO_CARTAS=/tmp/cartas python3 app/server.py
+CHISMOSO_PORT=8080 CHISMOSO_LETTERS=/tmp/letters python3 app/server.py
 ```
 
 ## Configuración
@@ -230,9 +230,9 @@ Variables de entorno (opcionales):
 | Variable | Para qué sirve | Por defecto |
 |---|---|---|
 | `CHISMOSO_PORT` | Puerto HTTP | `8080` (el servicio usa `80`) |
-| `CHISMOSO_CARTAS` | Dónde se guardan las cartas | `./cartas` |
+| `CHISMOSO_LETTERS` | Dónde se guardan las cartas | `./letters` |
 | `CHISMOSO_CLAUDE` | Ruta del ejecutable de Claude Code | `~/.local/bin/claude` |
-| `CHISMOSO_MODELO` | Modelo a usar | el de tu Claude Code |
+| `CHISMOSO_MODEL` | Modelo a usar | el de tu Claude Code |
 | `CHISMOSO_TIMEOUT` | Segundos máximos por carta o pregunta | `600` |
 | `CHISMOSO_MDNS_NAME` | Nombre en la red local | `chismoso.local` |
 
@@ -241,16 +241,25 @@ Variables de entorno (opcionales):
 ```
 app/        servidor HTTP, cola, llamada a Claude y alias mDNS
   static/   la página (una sola, sin dependencias)
-reglas/     las reglas que sigue Claude: al leer cartas y al responder preguntas (editables)
+rules/      las reglas que sigue Claude: al leer cartas y al responder preguntas (editables)
 deploy/     servicios systemd y scripts de instalación
 assets/     el icono, el diagrama y las capturas del README
-cartas/     tus cartas (se crea sola; fuera del repo)
+letters/    tus cartas (se crea sola; fuera del repo)
 ```
+
+### Si vienes de una versión anterior
+
+Hasta la v0.5 todo el código y los datos usaban nombres en español (`cartas/`,
+`estado.json`, `resultado.json`…). Desde la v0.6 el código y los datos van en
+inglés (`letters/`, `status.json`, `result.json`…); la interfaz sigue en
+español. Al arrancar, el servidor **migra solo** una carpeta `cartas/` antigua:
+antes hace una copia de seguridad completa (`cartas.bak-<fecha>/`, fuera del
+repo) y luego convierte cada carta. Si todo funciona bien, puedes borrar la copia.
 
 ## Privacidad
 
 Las cartas tienen datos personales, así que **nunca entran al repositorio**:
-el `.gitignore` excluye `cartas/`, `ejemplos/` y cualquier PDF o imagen.
+el `.gitignore` excluye `letters/`, `examples/` y cualquier PDF o imagen.
 Las cartas se envían a Claude (Anthropic) para leerlas; aparte de eso, todo se
 queda en tu máquina.
 
@@ -269,12 +278,12 @@ queda en tu máquina.
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| `GET` | `/api/cartas` | Lista las cartas |
-| `POST` | `/api/cartas` | Sube una carta. Un archivo: cuerpo = archivo y cabecera `X-Filename`. Varios (la bandeja): cabecera `X-Archivos` (JSON `[{"n": nombre, "t": bytes}]`, URL-encoded) y cuerpo = los archivos pegados en ese orden |
-| `GET` | `/api/cartas/<id>` | Detalle y resultado |
-| `GET` | `/api/cartas/<id>/original` | El archivo original (`?n=2` para el segundo, si la carta llegó en varios) |
-| `GET` / `POST` / `DELETE` | `/api/cartas/<id>/chat` | Historial de preguntas de una carta / hacer una pregunta (cuerpo JSON `{"pregunta": "..."}`, se responde en segundo plano) / vaciar el historial |
-| `GET` / `POST` / `DELETE` | `/api/memoria/chat` | Lo mismo, pero preguntando por todas las cartas a la vez |
-| `POST` | `/api/cartas/<id>/reintentar` | Vuelve a procesarla |
-| `DELETE` | `/api/cartas/<id>` | La borra |
+| `GET` | `/api/letters` | Lista las cartas |
+| `POST` | `/api/letters` | Sube una carta. Un archivo: cuerpo = archivo y cabecera `X-Filename`. Varios (la bandeja): cabecera `X-Files` (JSON `[{"name": nombre, "size": bytes}]`, URL-encoded) y cuerpo = los archivos pegados en ese orden |
+| `GET` | `/api/letters/<id>` | Detalle y resultado |
+| `GET` | `/api/letters/<id>/original` | El archivo original (`?n=2` para el segundo, si la carta llegó en varios) |
+| `GET` / `POST` / `DELETE` | `/api/letters/<id>/chat` | Historial de preguntas de una carta / hacer una pregunta (cuerpo JSON `{"question": "..."}`, se responde en segundo plano) / vaciar el historial |
+| `GET` / `POST` / `DELETE` | `/api/memory/chat` | Lo mismo, pero preguntando por todas las cartas a la vez |
+| `POST` | `/api/letters/<id>/retry` | Vuelve a procesarla |
+| `DELETE` | `/api/letters/<id>` | La borra |
 | `GET` | `/health` | Comprobación de vida |

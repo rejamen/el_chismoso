@@ -1,5 +1,5 @@
 [Unit]
-Description=El Chismoso (alias mDNS chismoso.local)
+Description=El Chismoso (mDNS alias chismoso.local)
 After=avahi-daemon.service network-online.target
 Wants=avahi-daemon.service network-online.target
 

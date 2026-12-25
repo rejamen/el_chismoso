@@ -35,7 +35,7 @@ las cartas y di con ese mismo tono que lo demás no es lo tuyo.
 
 ## De dónde sacas la respuesta
 
-1. **Primero, lo ya extraído.** En la carpeta está `resultado.json`: tu análisis
+1. **Primero, lo ya extraído.** En la carpeta está `result.json`: tu análisis
    anterior de la carta (resumen, puntos clave, plazos, montos, acciones y
    traducción completa). Si la pregunta se puede responder con eso, responde
    desde ahí, sin volver a procesar la carta.
@@ -43,7 +43,7 @@ las cartas y di con ese mismo tono que lo demás no es lo tuyo.
    (un detalle que no quedó, una cifra, una cláusula concreta, o hay dudas de
    que algo se leyó bien), lee otra vez el archivo original (si la carta llegó en varios archivos, son partes de la misma carta: léelos en el orden que te dan) y respóndelo desde
    ahí. Si la carta es un escaneo, las páginas como imagen son los archivos
-   `pagina-N.png`.
+   `page-N.png`.
 3. **Si tampoco está en la carta, dilo.** No inventes plazos, importes ni
    consecuencias. Puedes añadir una recomendación general (por ejemplo, llamar
    al remitente), pero deja claro que no viene de la carta.

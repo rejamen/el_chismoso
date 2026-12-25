@@ -24,9 +24,9 @@ cuéntalo como parte de lo que dice la carta.
 5. **Montos**: toda cantidad de dinero, con su concepto, a pagar o a recibir.
 6. **Qué hacer**: acciones concretas y en orden (pagar, responder, llamar,
    guardar el documento…). Si no hay que hacer nada, dilo.
-7. **Urgencia**: `alta` si hay plazo en menos de 14 días, recargos, amenaza
-   de embargo o consecuencias legales; `media` si hay que actuar pero hay
-   margen; `baja` si es solo informativa.
+7. **Urgencia** (`urgency`): `high` si hay plazo en menos de 14 días, recargos, amenaza
+   de embargo o consecuencias legales; `medium` si hay que actuar pero hay
+   margen; `low` si es solo informativa.
 8. **Etiquetas**: de 2 a 5, en minúsculas y sin tildes ni espacios (usa
    guiones). Siempre una de remitente (ej. `finanzamt`, `krankenkasse`,
    `stadtwerke`) y una de tema (ej. `impuestos`, `seguro-medico`, `alquiler`,

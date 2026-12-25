@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Publica un alias mDNS (por defecto chismoso.local) via Avahi.
+"""Publishes an mDNS alias (chismoso.local by default) through Avahi.
 
-Asi cualquier dispositivo de la red local abre http://chismoso.local sin saber
-la IP. No cambia el hostname de la PC. Si la IP cambia (DHCP, wifi), el alias
-se vuelve a publicar solo.
+This way any device on the local network can open http://chismoso.local without
+knowing the IP. It does not change the computer's hostname. If the IP changes
+(DHCP, wifi), the alias is published again by itself.
 
-Requiere avahi-daemon activo y python3-dbus / python3-gi (ya instalados).
+Requires avahi-daemon running and python3-dbus / python3-gi (already installed).
 """
 import os
 import socket
@@ -21,7 +21,7 @@ CHECK_EVERY_S = 15
 AVAHI = "org.freedesktop.Avahi"
 IF_UNSPEC = -1
 PROTO_INET = 0
-PUBLISH_NO_REVERSE = 16  # no pelear con el registro inverso del hostname real
+PUBLISH_NO_REVERSE = 16  # do not fight with the reverse record of the real hostname
 
 dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
 bus = dbus.SystemBus()
@@ -31,7 +31,7 @@ published_ip = None
 
 
 def current_ip():
-    """IP de salida de la PC en la LAN (no envia ningun paquete)."""
+    """Outgoing IP of the computer on the LAN (sends no packet)."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         s.connect(("192.0.2.1", 9))
@@ -62,7 +62,7 @@ def publish(ip):
     g.AddAddress(IF_UNSPEC, PROTO_INET, dbus.UInt32(PUBLISH_NO_REVERSE), NAME, ip)
     g.Commit()
     group, published_ip = g, ip
-    print(f"publicado {NAME} -> {ip}", flush=True)
+    print(f"published {NAME} -> {ip}", flush=True)
 
 
 def tick():
@@ -70,15 +70,15 @@ def tick():
         ip = current_ip()
         if ip is None:
             if published_ip is not None:
-                print("sin red, retirando alias", flush=True)
+                print("no network, removing alias", flush=True)
                 drop_group()
         elif ip != published_ip:
             publish(ip)
     except dbus.DBusException as e:
-        # avahi reiniciado o aun no listo: se reintenta en el proximo ciclo
-        print(f"avahi no disponible ({e.get_dbus_name()}), reintentando", flush=True)
+        # avahi restarted or not ready yet: retried on the next cycle
+        print(f"avahi not available ({e.get_dbus_name()}), retrying", flush=True)
         drop_group()
-    return True  # mantener el temporizador
+    return True  # keep the timer running
 
 
 def main():

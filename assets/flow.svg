@@ -32,7 +32,7 @@
     <text class="t" x="365" y="95" text-anchor="middle">Servidor</text>
     <text class="s" x="365" y="122" text-anchor="middle">Python, sin dependencias</text>
     <text class="s" x="365" y="142" text-anchor="middle">cola: una carta a la vez</text>
-    <text class="mono" x="365" y="166" text-anchor="middle">cartas/&lt;id&gt;/</text>
+    <text class="mono" x="365" y="166" text-anchor="middle">letters/&lt;id&gt;/</text>
   </g>
 
   <!-- 3. Claude -->
@@ -52,7 +52,7 @@
     <text class="t" x="840" y="95" text-anchor="middle">Resultado</text>
     <text class="s" x="840" y="122" text-anchor="middle">traducción, plazos,</text>
     <text class="s" x="840" y="142" text-anchor="middle">montos y etiquetas</text>
-    <text class="mono" x="840" y="166" text-anchor="middle">resultado.json</text>
+    <text class="mono" x="840" y="166" text-anchor="middle">result.json</text>
   </g>
 
   <!-- Flechas principales -->
@@ -64,7 +64,7 @@
   <g>
     <rect x="480" y="240" width="250" height="62" rx="14" fill="#f0b429" stroke="#22201a" stroke-width="2.5"/>
     <text class="t" x="605" y="266" text-anchor="middle" style="font-size:18px">Tus reglas</text>
-    <text class="mono" x="605" y="287" text-anchor="middle">reglas/general.md</text>
+    <text class="mono" x="605" y="287" text-anchor="middle">rules/letter.md</text>
   </g>
   <line x1="605" y1="238" x2="605" y2="184" stroke="#22201a" stroke-width="2.5" marker-end="url(#flecha)"/>
 
