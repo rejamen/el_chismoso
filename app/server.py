@@ -24,6 +24,7 @@ import socket
 import sys
 import threading
 import time
+import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -164,6 +165,37 @@ def letters_page(limit: int, offset: int, tag: str) -> dict:
         "tags": [{"tag": tag, "count": n} for tag, n in tag_counts(everything)[:POPULAR_TAGS]],   # the most used
         "pending": sum(c["status"] in ("queued", "processing") for c in everything),
     }
+
+
+MAX_TAG_LEN = 40
+MAX_TAGS = 20
+tags_lock = threading.Lock()
+
+
+def normalize_tag(raw: str) -> str:
+    """'  #Mi Carta Áé ' -> 'mi-carta-ae': lowercase, no accents, only a-z, 0-9 and hyphens (like the tags Claude makes)."""
+    text = unicodedata.normalize("NFKD", str(raw)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:MAX_TAG_LEN].strip("-")
+
+
+def add_tag(folder: Path, raw: str):
+    """Add a tag the person chose to a ready letter. Returns (http status, body)."""
+    tag = normalize_tag(raw)
+    if not tag:
+        return 400, {"error": "Escribe una etiqueta con letras o números."}
+    with tags_lock:
+        result = read_json(folder / "result.json")
+        if (read_json(folder / "status.json") or {}).get("status") != "ready" or not isinstance(result, dict):
+            return 409, {"error": "Espera a que termine de leer la carta antes de etiquetarla."}
+        tags = list(result.get("tags") or [])
+        if tag not in tags:
+            if len(tags) >= MAX_TAGS:
+                return 409, {"error": f"Ya tiene {MAX_TAGS} etiquetas, que es el máximo."}
+            tags.append(tag)
+            result["tags"] = tags
+            write_json(folder / "result.json", result)
+            write_index()   # so the questions about the whole library see it too
+    return 200, {"tags": tags, "added": tag}
 
 
 def with_cited_letters(entries: list) -> list:
@@ -492,6 +524,16 @@ class Handler(BaseHTTPRequestHandler):
             question = self._read_question()
             if question:
                 self._json(202, new_question(MEMORY_CHAT, None, question))
+        elif m := re.fullmatch(r"/api/letters/([^/]+)/tags", route):
+            folder = letter_dir(m[1])
+            if not folder or not folder.is_dir():
+                return self._json(404, {"error": NO_LETTER})
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+                tag = str(json.loads(self.rfile.read(min(n, 2000)).decode("utf-8")).get("tag", ""))
+            except (ValueError, UnicodeDecodeError, AttributeError):
+                return self._json(400, {"error": "No entendí la etiqueta."})
+            self._json(*add_tag(folder, tag))
         elif m := re.fullmatch(r"/api/letters/([^/]+)/retry", route):
             folder = letter_dir(m[1])
             if not folder or not folder.is_dir():
