@@ -11,6 +11,23 @@
 
 ---
 
+## Índice
+
+- [Qué es](#qué-es)
+- [Cómo funciona](#cómo-funciona)
+- [Cómo luce](#cómo-luce)
+- [Dónde funciona (y dónde está probado)](#dónde-funciona-y-dónde-está-probado)
+  - [Importante: usa tu suscripción, no una API](#importante-usa-tu-suscripción-no-una-api)
+- [Usarlo en tu casa (clonando el repo)](#usarlo-en-tu-casa-clonando-el-repo)
+  - [Que no se apague con la tapa cerrada](#que-no-se-apague-con-la-tapa-cerrada)
+- [Probar sin instalar](#probar-sin-instalar)
+- [Configuración](#configuración)
+- [Estructura](#estructura)
+  - [Si vienes de una versión anterior](#si-vienes-de-una-versión-anterior)
+- [Privacidad](#privacidad)
+- [Ojo](#ojo)
+- [API rápida](#api-rápida)
+
 ## Qué es
 
 Llega una carta en alemán. La fotografías o la escaneas, la subes a una página
