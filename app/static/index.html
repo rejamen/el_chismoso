@@ -147,6 +147,19 @@
     color: var(--muted);
   }
   footer a { color: inherit; }
+  footer .backup-line { display: block; }
+
+  /* Warning when the backup failed or has not run for too long */
+  .notice {
+    border-left: 4px solid #c92a2a;
+    background: rgba(201, 42, 42, .12);
+    border-radius: 0 .6rem .6rem 0;
+    padding: .8rem 1rem;
+    font-size: .95rem;
+    line-height: 1.45;
+  }
+  .notice b { display: block; margin-bottom: .15rem; }
+  .notice code { font-size: .85em; }
 
   /* Eyes that follow the cursor */
   .pupil { transition: transform .08s linear; }
@@ -365,6 +378,7 @@
   </header>
 
   <div class="view" id="view-home">
+  <div class="notice" id="backup-banner" role="alert" hidden></div>
   <section>
     <h1>Dame esa carta, que yo me <em>entero</em> de todo.</h1>
     <p class="tagline" id="tagline" title="Toca para otra">Del alemán al cubano, sin pasar por la vergüenza.</p>
@@ -443,7 +457,7 @@
 </main>
 
 <footer>
-  chismeando desde <code>{{HOSTNAME}}</code> &middot; lo que se cuenta aquí no sale de casa
+  <span class="backup-line" id="backup-line" hidden></span>
 </footer>
 
 <dialog id="memory-dialog"></dialog>
@@ -623,6 +637,50 @@
     renderLibrary();
     if (page.pending) state.timer = setTimeout(loadLetters, 3000);
     else if (reply.textContent.startsWith("Recibida")) say("Listo, ya me enteré de todo. Mírala abajo.");
+  }
+
+  // ----- Backup status: what tools/backup.sh left after its last run -----
+  const BACKUP_REASON = {
+    empty_folder: "La carpeta de las cartas estaba vacía o no existía, así que paró para no borrar lo que ya estaba guardado.",
+    missing_folder: "La carpeta de las cartas estaba vacía o no existía, así que paró para no borrar lo que ya estaba guardado.",
+    too_many_deletions: "Iba a borrar demasiado de lo guardado y paró para protegerlo.",
+    error: "Algo falló al copiar (¿sin internet, o las claves de AWS ya no valen?).",
+  };
+
+  function whenText(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    const time = d.toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+    const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 86400000);
+    if (days === 0) return `hoy ${time}`;
+    if (days === 1) return `ayer ${time}`;
+    return `${d.toLocaleDateString("es", { day: "numeric", month: "long" })} ${time}`;
+  }
+
+  async function loadBackup() {
+    let b;
+    try { b = await (await fetch("/api/backup")).json(); } catch { return; }
+    const banner = $("backup-banner"), line = $("backup-line");
+    banner.hidden = line.hidden = true;
+    if (b.state === "off") return;
+    const last = b.last_ok ? `La última copia buena fue ${whenText(b.last_ok)}.` : "Todavía no hay ninguna copia buena.";
+    if (b.state === "failed" || b.state === "stale") {
+      const ago = b.hours == null ? "" : b.hours >= 48 ? `${Math.floor(b.hours / 24)} días` : `${b.hours} horas`;
+      const title = b.state === "failed"
+        ? "⚠️ La última copia de seguridad falló"
+        : (ago ? `⚠️ Hace ${ago} que no hay una copia de seguridad buena` : "⚠️ No hay ninguna copia de seguridad buena");
+      const why = b.state === "failed" ? (BACKUP_REASON[b.reason] || BACKUP_REASON.error) + " " : "";
+      banner.replaceChildren(
+        el("b", { textContent: title }),
+        why + last + " Detalles: ",
+        el("code", { textContent: "journalctl -u chismoso-backup" }),
+      );
+      banner.hidden = false;
+    }
+    line.textContent = b.state === "pending"
+      ? "💾 Copia de seguridad: todavía no se ha hecho la primera."
+      : (b.last_ok ? `💾 Última copia de seguridad: ${whenText(b.last_ok)}${b.state === "ok" ? " ✓" : ""}` : "");
+    line.hidden = !line.textContent;
   }
 
   function chooseTag(tag) {
@@ -861,6 +919,7 @@
       showView("view-home");
       scrollTo(0, homeScroll);
       loadLetters();
+      loadBackup();
     }
   }
   addEventListener("hashchange", () => { insideApp = true; navigate(); });

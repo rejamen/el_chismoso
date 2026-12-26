@@ -20,6 +20,7 @@
   - [Importante: usa tu suscripción, no una API](#importante-usa-tu-suscripción-no-una-api)
 - [Usarlo en tu casa (clonando el repo)](#usarlo-en-tu-casa-clonando-el-repo)
   - [Que no se apague con la tapa cerrada](#que-no-se-apague-con-la-tapa-cerrada)
+- [Copia de seguridad en S3](#copia-de-seguridad-en-s3)
 - [Probar sin instalar](#probar-sin-instalar)
 - [Configuración](#configuración)
 - [Estructura](#estructura)
@@ -254,6 +255,53 @@ Ignora el cierre de tapa y la suspensión por inactividad, y apaga el ahorro de
 energía del wifi. Deja el cargador enchufado: el único apagón aceptable es que
 se acabe la batería.
 
+## Copia de seguridad en S3
+
+Tus cartas, los análisis y los chats viven solo en `letters/`, y `rules/personal.md`
+no está en git. Si el disco se muere, se pierden. Para evitarlo hay una copia
+diaria a un bucket de S3 (opcional):
+
+- `tools/backup.sh` espeja `letters/` y `rules/personal.md` al bucket. Si borras una
+  carta, desaparece también de la copia.
+- **El versionado del bucket es la red de seguridad**: lo borrado o sobrescrito se
+  guarda hasta que una regla del bucket lo elimina (recomendado: 30 días).
+- Dos frenos: no copia una carpeta vacía o inexistente, y se detiene si la copia
+  borraría más de la mitad de lo guardado. `--force` se salta ambos.
+- **Te avisa en la página.** Cada ejecución deja su resultado en `backup-status.json`
+  (fuera de git). En la portada, al pie sale «Última copia de seguridad: hoy 03:00 ✓».
+  Si la última falló, o si hace más de 36 horas que no hay una buena (por ejemplo,
+  porque el temporizador no corrió), sale un aviso rojo arriba con el motivo.
+- Un temporizador de systemd lo lanza **cada día a las 03:00** (y al arrancar, si
+  el equipo estaba apagado). Los resultados se ven con `journalctl -u chismoso-backup`.
+
+**Preparar el bucket** (en la consola de AWS, una vez):
+1. Crea un bucket privado (con todo el acceso público bloqueado), con **versionado** y cifrado por defecto.
+2. En *Management*, una regla de ciclo de vida que borre las versiones no actuales a los 30 días (y los marcadores de borrado vencidos).
+3. Crea un usuario IAM solo para esto, con una política que permita únicamente
+   `s3:ListBucket` sobre el bucket y `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`
+   sobre `bucket/*`. Crea su clave de acceso.
+
+**Activarlo** (en la máquina del Chismoso):
+
+```bash
+aws configure --profile chismoso      # pega ahí la clave; nunca en el repo
+cp backup.env.example backup.env      # pon el nombre del bucket y la región
+tools/backup.sh                       # primera copia a mano
+sudo ./deploy/install.sh              # instala el temporizador si existe backup.env
+```
+
+`backup.env` está en `.gitignore`. **Restaurar** (por ejemplo en una máquina nueva,
+con el repo clonado, `aws` configurado y `backup.env` puesto):
+
+```bash
+sudo systemctl stop chismoso          # si ya está corriendo
+tools/restore.sh                      # baja letters/ y rules/personal.md
+sudo systemctl start chismoso
+```
+
+`tools/restore.sh` no escribe sobre una carpeta `letters/` que ya tenga contenido.
+Para probar una restauración sin tocar nada: `tools/restore.sh --root /tmp/prueba`.
+
 ## Probar sin instalar
 
 ```bash
@@ -280,7 +328,7 @@ app/        servidor HTTP, cola, llamada a Claude, migración de datos y alias m
   static/   la página (una sola, sin dependencias)
 rules/      las reglas que sigue Claude: al leer cartas y al responder preguntas (editables)
 deploy/     servicios systemd y scripts de instalación
-tools/      script para generar cartas inventadas (solo json) y probar con una biblioteca grande
+tools/      cartas inventadas para pruebas (solo json) y la copia/restauración en S3
 assets/     el icono, el diagrama y las capturas del README
 letters/    tus cartas (se crea sola; fuera del repo)
 ```
@@ -329,4 +377,5 @@ queda en tu máquina.
 | `GET` / `POST` / `DELETE` | `/api/memory/chat` | Lo mismo, pero preguntando por todas las cartas a la vez |
 | `POST` | `/api/letters/<id>/retry` | Vuelve a procesarla |
 | `DELETE` | `/api/letters/<id>` | La borra |
+| `GET` | `/api/backup` | Estado de la copia en S3: `{"state": "off"\|"pending"\|"ok"\|"stale"\|"failed", "last_ok", "hours", "reason"}` |
 | `GET` | `/health` | Comprobación de vida |

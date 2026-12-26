@@ -20,11 +20,11 @@ import queue
 import re
 import secrets
 import shutil
-import socket
 import sys
 import threading
 import time
 import unicodedata
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -39,6 +39,10 @@ STARTED = time.time()
 STATIC = Path(__file__).resolve().parent / "static"
 DEFAULT_LETTERS = processing.ROOT / "letters"
 LETTERS = Path(os.environ.get("CHISMOSO_LETTERS", DEFAULT_LETTERS))
+# What tools/backup.sh leaves after each run (see backup_state). The backup is optional.
+BACKUP_STATUS = Path(os.environ.get("CHISMOSO_BACKUP_STATUS", processing.ROOT / "backup-status.json"))
+BACKUP_CONFIG = processing.ROOT / "backup.env"
+BACKUP_STALE_HOURS = 36             # no good backup for this long: warn, even if nothing "failed"
 MAX_BYTES = 25 * 1024 * 1024        # per file
 MAX_FILES = 20                      # per letter (the tray)
 MAX_TOTAL = 100 * 1024 * 1024       # all the files of one letter together
@@ -384,11 +388,36 @@ def fmt_uptime(seconds: float) -> str:
     return f"{s} s"
 
 
+def backup_state() -> dict:
+    """How the S3 backup is doing, for the page: off | pending | ok | stale | failed.
+
+    tools/backup.sh writes backup-status.json on every run. "stale" covers the case where
+    nothing ran at all (timer stopped, machine off for days): it looks at the last GOOD copy.
+    """
+    status = read_json(BACKUP_STATUS)
+    if not isinstance(status, dict):
+        return {"state": "pending" if BACKUP_CONFIG.exists() else "off"}
+    try:
+        last_ok = datetime.fromisoformat(status["last_ok"]) if status.get("last_ok") else None
+        if last_ok is not None and last_ok.tzinfo is None:
+            last_ok = last_ok.astimezone()
+    except (ValueError, TypeError):
+        last_ok = None
+    hours = None if last_ok is None else int((datetime.now(timezone.utc) - last_ok).total_seconds() // 3600)
+    if status.get("ok") is False:
+        state = "failed"
+    elif hours is None or hours >= BACKUP_STALE_HOURS:
+        state = "stale"
+    else:
+        state = "ok"
+    return {"state": state, "last_ok": status.get("last_ok"), "hours": hours,
+            "reason": status.get("reason") or ""}
+
+
 def render_index() -> bytes:
     # Read on every request: editing the HTML does not require restarting the service.
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     html = html.replace("{{UPTIME}}", fmt_uptime(time.time() - STARTED))
-    html = html.replace("{{HOSTNAME}}", socket.gethostname())
     return html.encode()
 
 
@@ -431,6 +460,8 @@ class Handler(BaseHTTPRequestHandler):
                 except ValueError:
                     return default
             self._json(200, letters_page(number("limit", 20, 100), number("offset", 0, 10**9), q.get("tag", [""])[0]))
+        elif route == "/api/backup":
+            self._json(200, backup_state())
         elif route == "/api/tags":
             q = parse_qs(urlsplit(self.path).query)
             try:

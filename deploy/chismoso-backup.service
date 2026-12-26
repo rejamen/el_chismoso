@@ -1,0 +1,10 @@
+[Unit]
+Description=El Chismoso (backup of the letters to S3)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/tools/backup.sh

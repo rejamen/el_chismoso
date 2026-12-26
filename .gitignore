@@ -36,3 +36,8 @@ __pycache__/
 
 # Private, personal rules (names, preferences); copy rules/personal.example.md to start
 rules/personal.md
+
+# Backup settings (bucket name, profile)
+backup.env
+backup-status.json
+backup-status.json.tmp

@@ -1,0 +1,10 @@
+[Unit]
+Description=El Chismoso (daily backup at 03:00)
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+# If the computer was off at 03:00, run it as soon as it is back on
+Persistent=true
+
+[Install]
+WantedBy=timers.target
