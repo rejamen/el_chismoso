@@ -77,6 +77,12 @@ las cartas, no solo con las que se ven.
   [`rules/questions.md`](rules/questions.md) manda en las preguntas sobre una
   carta y [`rules/memory.md`](rules/memory.md) en las preguntas sobre todas
   (por ejemplo, que filtre primero por etiquetas).
+- **Reglas personales, solo tuyas.** Copia
+  [`rules/personal.example.md`](rules/personal.example.md) a `rules/personal.md`
+  y escribe ahí lo tuyo (por ejemplo: «las cartas son para Ana y Luis, etiquétalas
+  con esos nombres»). Se añade después de las reglas base en cada lectura y cada
+  pregunta, y si chocan mandan las tuyas. Está en `.gitignore`, así que no se
+  sube a GitHub. Si el fichero no existe, no pasa nada.
 - **Las preguntas parten de lo ya extraído.** Claude responde primero desde el
   análisis guardado de cada carta y solo vuelve a leer la original si la
   respuesta no está ahí. Claude solo lee: no puede borrar ni modificar tus cartas.

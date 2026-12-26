@@ -33,3 +33,6 @@ resultado.json
 __pycache__/
 *.pyc
 .env
+
+# Private, personal rules (names, preferences); copy rules/personal.example.md to start
+rules/personal.md

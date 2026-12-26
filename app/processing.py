@@ -11,12 +11,15 @@ Spanish on purpose: it is user-facing text.
 import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LETTER_RULES = ROOT / "rules" / "letter.md"
 QUESTION_RULES = ROOT / "rules" / "questions.md"
 MEMORY_RULES = ROOT / "rules" / "memory.md"
+# Optional, private (gitignored): the user's own rules, appended after the base ones.
+PERSONAL_RULES = ROOT / "rules" / "personal.md"
 CLAUDE_BIN = os.environ.get("CHISMOSO_CLAUDE", str(Path.home() / ".local" / "bin" / "claude"))
 MODEL = os.environ.get("CHISMOSO_MODEL", "")  # empty = whatever Claude Code uses by default
 TIMEOUT_S = int(os.environ.get("CHISMOSO_TIMEOUT", "600"))
@@ -197,8 +200,39 @@ def ask_about_memory(root: Path, history: list, question: str, today: str) -> tu
     return answer, ids
 
 
+def rules_with_personal(rules: Path) -> tuple[Path, bool]:
+    """Return the rules file to pass to Claude and whether it is a temporary copy.
+
+    If rules/personal.md exists and has content, a temporary file with the base rules
+    followed by the personal ones is built (personal rules come last, so they win).
+    Read on every call, so editing personal.md needs no restart.
+    """
+    try:
+        personal = PERSONAL_RULES.read_text(encoding="utf-8").strip()
+    except OSError:
+        return rules, False
+    if not personal:
+        return rules, False
+    fd, tmp = tempfile.mkstemp(prefix="chismoso-rules-", suffix=".md")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(rules.read_text(encoding="utf-8").rstrip())
+        f.write("\n\n# Reglas personales de quien usa el Chismoso\n\n")
+        f.write("Estas reglas van después de las anteriores: si alguna choca, mandan estas.\n\n")
+        f.write(personal + "\n")
+    return Path(tmp), True
+
+
 def run_claude(prompt: str, folder: Path, schema: dict, rules: Path = LETTER_RULES, max_turns: int = 10) -> dict:
     """Run `claude -p` in the letter folder and return the schema-validated JSON."""
+    rules, is_tmp = rules_with_personal(rules)
+    try:
+        return _run_claude(prompt, folder, schema, rules, max_turns)
+    finally:
+        if is_tmp:
+            rules.unlink(missing_ok=True)
+
+
+def _run_claude(prompt: str, folder: Path, schema: dict, rules: Path, max_turns: int) -> dict:
     cmd = [
         CLAUDE_BIN, "-p", prompt,
         "--tools", "Read",
