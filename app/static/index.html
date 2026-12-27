@@ -657,6 +657,13 @@
     return `${d.toLocaleDateString("es", { day: "numeric", month: "long" })} ${time}`;
   }
 
+  function sizeText(bytes) {
+    const n = (v, d) => v.toLocaleString("es", { maximumFractionDigits: d });
+    if (bytes >= 1024 ** 3) return `${n(bytes / 1024 ** 3, 2)} GB`;
+    if (bytes >= 1024 ** 2) return `${n(bytes / 1024 ** 2, 1)} MB`;
+    return `${n(Math.max(bytes / 1024, 1), 0)} KB`;
+  }
+
   async function loadBackup() {
     let b;
     try { b = await (await fetch("/api/backup")).json(); } catch { return; }
@@ -679,7 +686,10 @@
     }
     line.textContent = b.state === "pending"
       ? "💾 Copia de seguridad: todavía no se ha hecho la primera."
-      : (b.last_ok ? `💾 Última copia de seguridad: ${whenText(b.last_ok)}${b.state === "ok" ? " ✓" : ""}` : "");
+      : (b.last_ok
+        ? `💾 Última copia de seguridad: ${whenText(b.last_ok)}${b.state === "ok" ? " ✓" : ""}`
+          + (typeof b.bytes === "number" ? ` · ${sizeText(b.bytes)} guardados` : "")
+        : "");
     line.hidden = !line.textContent;
   }
 

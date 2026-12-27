@@ -411,7 +411,7 @@ def backup_state() -> dict:
     else:
         state = "ok"
     return {"state": state, "last_ok": status.get("last_ok"), "hours": hours,
-            "reason": status.get("reason") or ""}
+            "reason": status.get("reason") or "", "bytes": status.get("bytes")}
 
 
 def render_index() -> bytes:

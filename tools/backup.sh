@@ -15,21 +15,24 @@ STATUS_FILE="${BACKUP_STATUS_FILE:-$DIR/backup-status.json}"
 STATUS_DONE=0
 
 # Leaves the result of this run in backup-status.json; the web page reads it to warn you.
-# write_status ok|fail <reason> <detail>
+# write_status ok|fail <reason> <detail> [bytes objects]  (size is kept from the last good run when not given)
 write_status() {
   STATUS_DONE=1
-  python3 -I - "$STATUS_FILE" "$1" "$2" "$3" <<'PY' || true
+  python3 -I - "$STATUS_FILE" "$1" "$2" "$3" "${4:-}" "${5:-}" <<'PY' || true
 import datetime, json, os, sys
-path, result, reason, detail = sys.argv[1:5]
+path, result, reason, detail, size, objects = sys.argv[1:7]
 now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 try:
     with open(path, encoding="utf-8") as f:
-        last_ok = json.load(f).get("last_ok")
+        old = json.load(f)
 except (OSError, ValueError):
-    last_ok = None
-if result == "ok":
-    last_ok = now
-data = {"ok": result == "ok", "at": now, "last_ok": last_ok, "reason": reason, "detail": detail}
+    old = {}
+last_ok = now if result == "ok" else old.get("last_ok")
+bytes_, objects_ = old.get("bytes"), old.get("objects")
+if size.isdigit() and objects.isdigit():
+    bytes_, objects_ = int(size), int(objects)
+data = {"ok": result == "ok", "at": now, "last_ok": last_ok, "reason": reason, "detail": detail,
+        "bytes": bytes_, "objects": objects_}
 with open(path + ".tmp", "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=2)
 os.replace(path + ".tmp", path)
@@ -85,5 +88,8 @@ if [ -f "$DIR/rules/personal.md" ]; then
   aws_cmd s3 cp "$DIR/rules/personal.md" "s3://$BACKUP_BUCKET/${PREFIX}personal.md" --only-show-errors
 fi
 
-write_status ok ok "synced $LETTERS"
+# How much the backup holds now (current versions only; old versions kept by the bucket are not counted).
+# A failure here must not turn a good backup into a failed one, so it is allowed to come back empty.
+totals=$({ aws_cmd s3 ls "s3://$BACKUP_BUCKET/${PREFIX}" --recursive --summarize || true; } | awk '/Total Objects:/ {o=$3} /Total Size:/ {b=$3} END {print b, o}')
+write_status ok ok "synced $LETTERS" ${totals}
 log "Backup finished."

@@ -268,7 +268,8 @@ diaria a un bucket de S3 (opcional):
 - Dos frenos: no copia una carpeta vacía o inexistente, y se detiene si la copia
   borraría más de la mitad de lo guardado. `--force` se salta ambos.
 - **Te avisa en la página.** Cada ejecución deja su resultado en `backup-status.json`
-  (fuera de git). En la portada, al pie sale «Última copia de seguridad: hoy 03:00 ✓».
+  (fuera de git). En la portada, al pie sale «Última copia de seguridad: hoy 03:00 ✓ · 1,2 GB
+  guardados» (solo cuenta lo actual; las versiones viejas que guarda el bucket no).
   Si la última falló, o si hace más de 36 horas que no hay una buena (por ejemplo,
   porque el temporizador no corrió), sale un aviso rojo arriba con el motivo.
 - Un temporizador de systemd lo lanza **cada día a las 03:00** (y al arrancar, si
@@ -377,5 +378,5 @@ queda en tu máquina.
 | `GET` / `POST` / `DELETE` | `/api/memory/chat` | Lo mismo, pero preguntando por todas las cartas a la vez |
 | `POST` | `/api/letters/<id>/retry` | Vuelve a procesarla |
 | `DELETE` | `/api/letters/<id>` | La borra |
-| `GET` | `/api/backup` | Estado de la copia en S3: `{"state": "off"\|"pending"\|"ok"\|"stale"\|"failed", "last_ok", "hours", "reason"}` |
+| `GET` | `/api/backup` | Estado de la copia en S3: `{"state": "off"\|"pending"\|"ok"\|"stale"\|"failed", "last_ok", "hours", "reason", "bytes"}` |
 | `GET` | `/health` | Comprobación de vida |
