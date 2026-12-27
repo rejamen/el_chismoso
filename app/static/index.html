@@ -1141,7 +1141,7 @@
       section("Plazos", listOf(r.deadlines.map(d => `${d.date}: ${d.description}`))),
       section("Dinero", listOf(r.amounts.map(a => `${a.amount}: ${a.description}`))),
       section("Qué hacer", listOf(r.actions, "ol")),
-      section("Traducción completa", el("pre", { textContent: r.translation })),
+      section("Traducción completa", r.translation ? el("pre", { textContent: r.translation }) : null),
       letterChat(id)
     ] : [el("h3", { textContent: c.name }), el("p", { textContent: c.status === "error" ? "Se me atragantó: " + c.message : "Todavía la estoy leyendo…" })];
     $("view-letter").replaceChildren(el("div", { className: "sheet page" },
