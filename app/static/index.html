@@ -88,15 +88,6 @@
     text-decoration-thickness: .08em;
     text-underline-offset: .14em;
   }
-  .tagline {
-    margin: 1rem 0 0;
-    min-height: 3em;
-    color: var(--muted);
-    font-size: 1.05rem;
-    cursor: pointer;
-    user-select: none;
-  }
-  .tagline:hover { color: var(--ink); }
 
   /* Drop zone */
   .drop {
@@ -130,15 +121,6 @@
   .reply.error { color: #c92a2a; }
 
   /* What it can do */
-  .skills { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-  .skills li {
-    display: flex; gap: .75rem; align-items: baseline;
-    padding-bottom: .6rem;
-    border-bottom: 1.5px dotted color-mix(in srgb, var(--ink) 30%, transparent);
-  }
-  .skills li:last-child { border-bottom: 0; }
-  .skills .n { font-family: var(--serif); font-weight: 800; color: var(--accent); }
-  .skills small { color: var(--muted); }
 
   footer {
     padding: 1.5rem 1.25rem 2rem;
@@ -160,6 +142,7 @@
   }
   .notice b { display: block; margin-bottom: .15rem; }
   .notice code { font-size: .85em; }
+  small.hint { color: var(--muted); }
 
   /* Eyes that follow the cursor */
   .pupil { transition: transform .08s linear; }
@@ -190,7 +173,8 @@
     background: var(--card); border: 1.5px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 12px; }
   .letter-card:hover { border-color: var(--accent); }
   .letter-card .card-title { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; display: flex; gap: .5rem; align-items: baseline; }
-  .letter-card .meta { color: var(--muted); font-size: .82rem; margin: .1rem 0 .4rem; }
+  .letter-card .card-tags { margin-top: .5rem; }
+  .letter-card .meta { color: var(--muted); font-size: .82rem; margin: .1rem 0 0; }
   .letter-card .card-summary { font-size: .92rem; margin: 0 0 .5rem; }
   .urgency { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: .05rem .45rem;
     border-radius: 99px; color: #fff; white-space: nowrap; line-height: 1.4; }
@@ -277,12 +261,36 @@
   .thread.tall { max-height: min(28rem, 45dvh); overflow-x: hidden; overflow-y: auto; padding-right: .3rem; }
   .citations { display: flex; flex-wrap: wrap; gap: .4rem; }
   .citations .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ask-bar { display: flex; gap: .5rem; }
-  .ask-bar input { flex: 1; min-width: 0; width: auto; }
+  /* The question box: one text area with the send button inside, at the bottom right */
+  .ask-bar { position: relative; }
+  .ask-bar textarea { display: block; width: 100%; resize: none; max-height: 9rem; overflow-y: auto; line-height: 1.4;
+    padding: .75rem 3.2rem .75rem .95rem; font: inherit; color: var(--ink); background: var(--card);
+    border: 1.5px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 14px; }
+  .ask-bar textarea:focus { outline: none; border-color: var(--accent); }
+  .ask-bar textarea::placeholder { color: var(--muted); }
+  .chat-ask { margin-top: .7rem; }
+  #chat-home { margin-bottom: .9rem; }
+  #chat-home .chat-ask { margin-top: 0; }
+  .chat-done { margin-top: .9rem; display: flex; flex-wrap: wrap; gap: .6rem; }
+  .ask-send { position: absolute; right: .5rem; bottom: .5rem; width: 2.1rem; height: 2.1rem; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: var(--accent); color: #fff; cursor: pointer; padding: 0; }
+  .ask-send svg { width: 1.15rem; height: 1.15rem; }
+  .ask-send:disabled { opacity: .3; cursor: default; }
   .link-btn { align-self: flex-start; font: inherit; font-size: .85rem; color: var(--muted); background: none; border: 0;
     padding: 0; cursor: pointer; text-decoration: underline; }
   .link-btn:hover { color: var(--accent); }
-  .library-tools h2 { margin: .5rem 0 0; }
+  .link-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .link-row .link-btn[hidden] { display: none; }
+  #ask .link-row { justify-content: space-evenly; gap: .5rem 0; }   /* same space at both sides and between the two buttons */
+  /* Quiet grey buttons with an icon: for the things you do next to the main action */
+  .soft-btn { display: inline-flex; align-items: center; gap: .45rem; font: inherit; font-size: .85rem; cursor: pointer;
+    padding: .45rem .85rem; border-radius: 99px; color: var(--ink); border: 1.5px solid transparent;
+    background: color-mix(in srgb, var(--ink) 9%, var(--card)); }
+  .soft-btn svg { width: 1.05rem; height: 1.05rem; flex: none; color: var(--muted); }
+  .soft-btn:hover { background: color-mix(in srgb, var(--ink) 15%, var(--card)); }
+  .soft-btn:hover svg { color: var(--accent); }
+  .soft-btn[aria-expanded="true"] { border-color: color-mix(in srgb, var(--ink) 30%, transparent); }
+  #tag-panel { display: flex; flex-direction: column; gap: .6rem; }
   .sheet h3, .letter-card .card-title, .letter-card .meta, .letter-card .card-summary { overflow-wrap: anywhere; }
 
   /* Tray: the files of a letter before sending it */
@@ -356,7 +364,7 @@
     .btn { padding: .6rem 1.05rem; }
     .close-btn { width: 2.6rem; height: 2.6rem; }
     .tray-list .icon-btn { width: 2.3rem; height: 2.3rem; }
-    .ask-bar input, .text-box { padding: .7rem .85rem; }
+    .text-box { padding: .7rem .85rem; }
   }
 </style>
 </head>
@@ -381,7 +389,6 @@
   <div class="notice" id="backup-banner" role="alert" hidden></div>
   <section>
     <h1>Dame esa carta, que yo me <em>entero</em> de todo.</h1>
-    <p class="tagline" id="tagline" title="Toca para otra">Del alemán al cubano, sin pasar por la vergüenza.</p>
   </section>
 
   <section>
@@ -404,36 +411,39 @@
     <p class="reply" id="reply" role="status" aria-live="polite"></p>
   </section>
 
+  <!-- The conversation: the box is always here and the answers show right below it -->
+  <section id="ask">
+    <h2 id="ask-title" style="visibility: hidden">Ya lo sé todo, así que <em>pregunta</em></h2>
+    <div id="chat-home"></div>
+    <div class="link-row">
+      <button class="soft-btn" type="button" id="see-questions" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg><span></span></button>
+      <button class="soft-btn" type="button" id="see-letters" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg><span>Ver todas mis cartas</span></button>
+    </div>
+  </section>
+  </div>
+
+  <!-- All the letters, on their own page: tags filter, simple cards, "show more" -->
+  <div class="view" id="view-letters" hidden>
+    <div class="letter-bar"><button class="btn" type="button" id="letters-back">← Volver al inicio</button></div>
   <section id="library" hidden>
-    <h2>Ya lo sé todo, así que <em>pregunta</em></h2>
     <div class="library-tools">
-      <form class="ask-bar" id="ask-bar">
-        <input type="text" id="ask-input" maxlength="2000" autocomplete="off" aria-label="Preguntar sobre todas las cartas"
-          placeholder="¿Qué vence este mes? ¿Cuánto debo? Suéltalo…">
-        <button class="btn primary" type="submit">Preguntar</button>
-      </form>
-      <button class="link-btn" type="button" id="see-questions" hidden></button>
-      <h2>Busco por etiquetas en un <em>dos por tres</em>.</h2>
-      <div class="tag-box">
-        <input type="text" id="tag-input" role="combobox" aria-expanded="false" aria-controls="tag-menu" aria-autocomplete="list"
-          autocomplete="off" maxlength="60" placeholder="Buscar etiqueta…" aria-label="Buscar una etiqueta">
-        <ul class="tag-menu" id="tag-menu" role="listbox" hidden></ul>
+      <div id="tag-panel">
+        <div class="tag-box">
+          <input type="text" id="tag-input" role="combobox" aria-expanded="false" aria-controls="tag-menu" aria-autocomplete="list"
+            autocomplete="off" maxlength="60" placeholder="Buscar etiqueta…" aria-label="Buscar una etiqueta">
+          <ul class="tag-menu" id="tag-menu" role="listbox" hidden></ul>
+        </div>
+        <div class="tags" id="tags"></div>
       </div>
-      <div class="tags" id="tags"></div>
     </div>
     <div class="letter-list" id="letter-list"></div>
     <p class="empty" id="no-match" hidden>Nada con ese chisme.</p>
     <button class="btn more" type="button" id="more" hidden></button>
   </section>
 
-  <ol class="skills" id="skills">
-    <li><span class="n">1.</span><span><b>Te la traduzco.</b> <small>Sin el tono de multa.</small></span></li>
-    <li><span class="n">2.</span><span><b>Te canto lo importante.</b> <small>Plazos, montos y quién te quiere cobrar.</small></span></li>
-    <li><span class="n">3.</span><span><b>La dejo etiquetada.</b> <small>Para que no se pierda en el fondo del cajón.</small></span></li>
-  </ol>
+    <p class="empty" id="no-letters" hidden>Todavía no hay ninguna carta. Sube una desde el inicio.</p>
   </div>
 
-  <!-- Waiting: while Claude reads the letter. When it finishes, it takes you to the letter. -->
   <div class="view" id="view-waiting" hidden>
     <section class="waiting">
       <svg class="big-envelope" viewBox="0 0 64 64" aria-hidden="true">
@@ -460,28 +470,10 @@
   <span class="backup-line" id="backup-line" hidden></span>
 </footer>
 
-<dialog id="memory-dialog"></dialog>
 <dialog id="confirm-dialog" class="confirm"></dialog>
 <dialog id="tag-dialog" class="confirm"></dialog>
 
 <script>
-  // Taglines: a random one on load; tapping it switches to another one.
-  const TAGLINES = [
-    "Del alemán al cubano, sin pasar por la vergüenza.",
-    "Ni el Finanzamt se me escapa.",
-    "Yo leo lo que tú no entiendes, y además lo cuento.",
-    "Si la carta dice «Mahnung», tú tranquilo: el susto me lo llevo yo.",
-    "Tú no sabes alemán; yo sé de todo y encima lo suelto.",
-    "Cuenta la leyenda que el Amt escribe difícil a propósito.",
-    "Te traigo la bolá, con sello y todo.",
-    "El único chismoso con el que sí puedes contar."
-  ];
-  const tagline = document.getElementById("tagline");
-  let taglineIdx = Math.floor(Math.random() * TAGLINES.length);
-  const showTagline = () => { tagline.textContent = TAGLINES[taglineIdx]; taglineIdx = (taglineIdx + 1) % TAGLINES.length; };
-  showTagline();
-  tagline.addEventListener("click", showTagline);
-
   // Eyes that follow the cursor (or the finger)
   const pupils = [
     [document.getElementById("pupil-l"), 22, 28],
@@ -512,9 +504,10 @@
   const drop = $("drop"), file = $("file"), reply = $("reply");
   // The library loads PAGE_SIZE letters at a time (so the home page stays fast with thousands of letters).
   // Tag filtering and the questions always work on ALL the letters: the server does the filtering.
-  const PAGE_SIZE = 5;
+  const PAGE_SIZE = 10;
+  // The list lives on its own page (#/letters): the home page does not load it, you ask instead of browsing.
   // state.tags: the most used tags, [{tag, count}]
-  const state = { letters: [], total: 0, all: 0, tags: [], tag: "", shown: PAGE_SIZE, timer: null };
+  const state = { letters: [], total: 0, all: 0, tags: [], tag: "", shown: PAGE_SIZE, timer: null, loaded: false };
   const URGENCY_LABEL = { high: "alta", medium: "media", low: "baja" };  // what the person reads
 
   // Our own confirmation dialog, with the look and feel of El Chismoso. Resolves true (accept) or false.
@@ -633,10 +626,9 @@
       const r = await fetch(`/api/letters?limit=${state.shown}&tag=${encodeURIComponent(state.tag)}`);
       page = await r.json();
     } catch { return; }
-    Object.assign(state, { letters: page.items, total: page.total, all: page.all, tags: page.tags });
+    Object.assign(state, { letters: page.items, total: page.total, all: page.all, tags: page.tags, loaded: true });
     renderLibrary();
     if (page.pending) state.timer = setTimeout(loadLetters, 3000);
-    else if (reply.textContent.startsWith("Recibida")) say("Listo, ya me enteré de todo. Mírala abajo.");
   }
 
   // ----- Backup status: what tools/backup.sh left after its last run -----
@@ -662,6 +654,22 @@
     if (bytes >= 1024 ** 3) return `${n(bytes / 1024 ** 3, 2)} GB`;
     if (bytes >= 1024 ** 2) return `${n(bytes / 1024 ** 2, 1)} MB`;
     return `${n(Math.max(bytes / 1024, 1), 0)} KB`;
+  }
+
+  // How many letters the questions cover. limit=0 asks only for the count: nothing of the list travels.
+  async function loadCount() {
+    const title = $("ask-title");
+    let page;
+    try { page = await (await fetch("/api/letters?limit=0")).json(); }
+    catch { title.style.visibility = ""; return; }   // no count: the title keeps its default text
+    const n = page.all;
+    $("see-letters").hidden = n === 0;
+    title.replaceChildren(
+      n === 0 ? "No tengo nada para empezar, sube al menos una carta y "
+        : n === 1 ? "1 carta que ya leí, así que "
+        : `${n} cartas que ya leí, así que `,
+      el("em", { textContent: "pregunta" }));
+    title.style.visibility = "";
   }
 
   async function loadBackup() {
@@ -736,9 +744,9 @@
 
   function renderLibrary() {
     $("library").hidden = state.all === 0;
-    $("skills").hidden = state.all > 0;
-    // Quick buttons: the most used tags. The chosen one (even if it is not among them) shows first, with an ✕ to remove it.
-    const quick = state.tags.map(x => x.tag).filter(t => t !== state.tag);
+    $("no-letters").hidden = !(state.loaded && state.all === 0);
+    // With a tag chosen, only that one shows (with an ✕ to remove it). Otherwise, the most used tags as quick buttons.
+    const quick = state.tag ? [] : state.tags.map(x => x.tag);
     $("tags").replaceChildren(...[
       state.tag ? el("button", { className: "tag on", type: "button", title: "Quitar el filtro", ariaLabel: `Quitar el filtro #${state.tag}`,
         textContent: `#${state.tag} ✕`, onclick: () => chooseTag("") }) : null,
@@ -761,28 +769,41 @@
 
   function letterCard(c) {
     const ready = c.status === "ready";
-    const meta = ready ? [c.sender, c.letter_date].filter(Boolean).join(" · ")
+    const meta = ready ? c.sender
       : c.status === "error" ? "Se me atragantó: " + c.message
       : c.status === "processing" ? "Chismeando…" : "En la cola…";
     return el("button", { className: "letter-card", type: "button", onclick: () => openLetter(c.id) },
-      el("div", { className: "card-title" }, c.title || c.name,
-        c.urgency ? el("span", { className: "urgency " + c.urgency, textContent: URGENCY_LABEL[c.urgency] || c.urgency }) : null,
-        docBadge(c.files)),
+      el("div", { className: "card-title" }, c.title || c.name),
       el("div", { className: "meta", textContent: meta }),
-      ready ? el("p", { className: "card-summary", textContent: c.summary }) : null,
-      el("div", { className: "tags" }, c.tags.map(t => el("span", { className: "tag", textContent: "#" + t }))));
+      c.tags.length ? el("div", { className: "tags card-tags" }, c.tags.map(t => el("span", { className: "tag", textContent: "#" + t }))) : null);
   }
 
   // Conversation with Claude. Used by the detail of each letter and by the home page (the whole memory).
   // The history lives on the server: letters/<id>/chat.json or letters/_memory.json.
-  function createChat({ url, isActive, title, placeholder, tall, onChange }) {
-    let entries = [], timer = null;
+  function createChat({ url, isActive, title, placeholder, shortPlaceholder, tall, inline, onChange }) {
+    // inline: the box goes above the answers and the conversation starts closed (the home page)
+    let entries = [], timer = null, open = !inline;
     const thread = el("div", { className: "thread" + (tall ? " tall" : "") });
-    const box = el("textarea", { className: "text-box", rows: 2, maxLength: 2000, placeholder });
-    const send = el("button", { className: "btn primary", type: "button", textContent: "Preguntar" });
+    const box = el("textarea", { rows: 1, maxLength: 2000, placeholder });
+    if (shortPlaceholder) {   // on a narrow screen the long hint would not fit in the one-line box
+      const narrow = matchMedia("(max-width: 600px)");
+      const setHint = () => { box.placeholder = narrow.matches ? shortPlaceholder : placeholder; };
+      setHint(); narrow.addEventListener("change", setHint);
+    }
+    // The send button (an arrow) lives inside the text area, at the bottom right
+    const send = el("button", { className: "ask-send", type: "button", title: "Preguntar", ariaLabel: "Preguntar", disabled: true });
+    send.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" '
+      + 'stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+    let busy = false;   // a question is waiting for its answer
+    const typing = () => box.value.trim() !== "";
+    const syncSend = () => { send.disabled = busy || !typing(); };
+    const fitBox = () => { box.style.height = "auto"; box.style.height = box.scrollHeight + 2 + "px"; syncSend(); };
+    box.addEventListener("input", () => { fitBox(); if (onChange) onChange(entries, open, typing()); });
     const clear = el("button", { className: "btn", type: "button", textContent: "Vaciar historial" });
+    // "Listo, entendí": I am done talking, close the conversation (it stays saved) and bring the cards back
+    const done = el("button", { className: "btn primary", type: "button", textContent: "Listo, entendí", hidden: true });
     const NOTICE = "Enter envía · Shift+Enter, línea nueva";
-    const notice = el("small", { textContent: NOTICE });
+    const notice = el("small", { textContent: NOTICE, className: "hint" });   // grey while it is just the hint; errors go in the normal colour
 
     const timeLabel = e => new Date(e.date).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     // Letters that Claude used to answer (only in the questions about the whole memory)
@@ -801,11 +822,12 @@
 
     const renderChat = (scrollDown) => {
       const waiting = entries.some(e => e.status === "pending");
-      thread.hidden = clear.hidden = entries.length === 0;
+      thread.hidden = clear.hidden = !open || entries.length === 0;
+      done.hidden = !inline || thread.hidden;
       thread.replaceChildren(...entries.map(pair));
-      send.disabled = waiting;
-      send.textContent = waiting ? "Pensando…" : "Preguntar";
-      if (onChange) onChange(entries);
+      busy = waiting; syncSend();
+      send.title = waiting ? "Pensando…" : "Preguntar";
+      if (onChange) onChange(entries, open, typing());
       if (!scrollDown) return;
       if (tall) thread.scrollTop = thread.scrollHeight;
       else if (thread.lastElementChild) thread.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -824,16 +846,17 @@
     async function ask(text) {
       const fromBar = typeof text === "string";
       const question = (fromBar ? text : box.value).trim();
-      if (!question || send.disabled) return false;
-      send.disabled = true;
+      if (!question || busy) return false;
+      busy = true; syncSend();
       try {
         const r = await fetch(url, { method: "POST", body: JSON.stringify({ question }) });
-        if (!r.ok) { notice.textContent = (await r.json()).error || "No pude enviarla."; send.disabled = false; return false; }
-        if (!fromBar) box.value = "";
-        notice.textContent = NOTICE;
+        if (!r.ok) { notice.className = ""; notice.textContent = (await r.json()).error || "No pude enviarla."; busy = false; syncSend(); return false; }
+        if (!fromBar) { box.value = ""; fitBox(); }
+        notice.className = "hint"; notice.textContent = NOTICE;
+        open = true;
         refresh(true);
         return true;
-      } catch { notice.textContent = "Se cortó la conexión con El Chismoso."; send.disabled = false; return false; }
+      } catch { notice.className = ""; notice.textContent = "Se cortó la conexión con El Chismoso."; busy = false; syncSend(); return false; }
     }
     send.addEventListener("click", () => ask());
     box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(); } });
@@ -842,11 +865,16 @@
         text: "Se borran las preguntas y respuestas guardadas aquí.", accept: "Sí, vaciar", danger: true })) return;
       await fetch(url, { method: "DELETE" }); entries = []; renderChat();
     });
+    done.addEventListener("click", () => { open = false; renderChat(false); scrollTo({ top: 0, behavior: "smooth" }); });
     thread.hidden = clear.hidden = true;
-    const node = el("div", {}, title ? el("h4", { textContent: title }) : null, thread,
-      el("div", { className: "chat-form" }, box,
-        el("div", { className: "actions" }, el("div", { className: "actions" }, send, clear), notice)));
-    return { node, refresh, ask };
+    const bar = el("div", { className: "ask-bar chat-ask" }, box, send);
+    const node = inline
+      ? el("div", {}, bar, el("div", { className: "actions" }, notice), thread,
+          el("div", { className: "actions chat-done" }, done, clear))
+      : el("div", {}, title ? el("h4", { textContent: title }) : null, thread,
+          el("div", { className: "chat-form" }, bar, el("div", { className: "actions" }, el("div", { className: "actions" }, clear), notice)));
+    const show = () => { open = true; renderChat(true); };
+    return { node, refresh, ask, show };
   }
 
   // Chat of one letter, inside its page
@@ -854,65 +882,45 @@
     const { node, refresh } = createChat({
       url: `/api/letters/${id}/chat`, isActive: () => route.view === "letter" && route.id === id,
       title: "Pregúntale más al Chismoso",
-      placeholder: "Pregúntale algo sobre esta carta… (ej. ¿qué pasa si no pago a tiempo?)"
+      placeholder: "¿Qué pasa si no pago a tiempo? Pregúntale a esta carta…", shortPlaceholder: "¿Qué pasa si no pago a tiempo?"
     });
     // The page is still being built: load the history right after.
     setTimeout(() => refresh(false), 0);
     return node;
   }
 
-  // Questions about the whole memory: the library bar ("Ya lo sé todo, así que pregunta") sends them and the answer shows in a panel.
-  const memoryDialog = $("memory-dialog"), seeQuestions = $("see-questions");
-  const countQuestions = entries => {
-    seeQuestions.hidden = entries.length === 0;
-    seeQuestions.textContent = `Ver mis preguntas anteriores (${entries.length})`;
-  };
+  // Questions about the whole memory, right in the home page: the box, and the answers right below it.
+  // The history stays on the server; the link "Ver mis preguntas anteriores" opens it again.
+  const seeQuestions = $("see-questions");
   const memoryChat = createChat({
-    url: "/api/memory/chat", isActive: () => memoryDialog.open, tall: true, onChange: countQuestions,
-    placeholder: "Sigue preguntando… (ej. ¿y cuál de esas es más urgente?)"
+    url: "/api/memory/chat", isActive: () => route.view === "home", inline: true,
+    placeholder: "¿Qué vence este mes? ¿Cuánto debo? Suéltalo…", shortPlaceholder: "¿Qué vence este mes?",
+    onChange: (entries, open, typing) => {
+      seeQuestions.hidden = open || entries.length === 0;
+      seeQuestions.lastElementChild.textContent = `Ver mis preguntas anteriores (${entries.length})`;
+    }
   });
-  // Close icon (an X) drawn as SVG so it inherits the orange color
-  const closeIcon = () => {
-    const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), path = document.createElementNS(ns, "path");
-    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
-    for (const [k, v] of Object.entries({ d: "M6 6l12 12M18 6L6 18", fill: "none", stroke: "currentColor",
-      "stroke-width": "2.6", "stroke-linecap": "round" })) path.setAttribute(k, v);
-    svg.append(path); return svg;
-  };
-  function openMemory() {
-    memoryDialog.replaceChildren(el("div", { className: "sheet" },
-      el("div", { className: "sheet-head" },
-        el("h3", { textContent: "Chismoseando en tus cartas 🤭" }),
-        el("button", { className: "close-btn", type: "button", title: "Cerrar", ariaLabel: "Cerrar", onclick: () => memoryDialog.close() }, closeIcon())),
-      memoryChat.node));
-    memoryDialog.showModal();
-    memoryChat.refresh(true);
-  }
-  $("ask-bar").addEventListener("submit", async e => {
-    e.preventDefault();
-    const input = $("ask-input"), text = input.value.trim();
-    if (!text) return;
-    openMemory();
-    if (await memoryChat.ask(text)) input.value = "";  // if it did not go out, leave it written in the bar
-  });
-  seeQuestions.addEventListener("click", openMemory);
-  memoryDialog.addEventListener("click", e => { if (e.target === memoryDialog) memoryDialog.close(); });
-  fetch("/api/memory/chat").then(r => r.json()).then(countQuestions).catch(() => {});
+  seeQuestions.addEventListener("click", () => memoryChat.show());
+  $("chat-home").append(memoryChat.node);
+  $("see-letters").addEventListener("click", () => { location.hash = "#/letters"; });
+  $("letters-back").addEventListener("click", () => { location.hash = "#/"; });
 
   // ---------- Pages ----------
   // The address says where you are (so the Back button and links work):
-  //   #/                  home (the list of letters)
+  //   #/                  home (upload, ask)
+  //   #/letters           all the letters: tag filter, cards, "show more"
   //   #/waiting/<id>      waiting while Claude reads the letter; when done it jumps to the letter
   //   #/letter/<id>       the letter, on its own page
   const openLetter = id => { location.hash = "#/letter/" + id; };
-  const VIEWS = ["view-home", "view-waiting", "view-letter"];
+  const VIEWS = ["view-home", "view-letters", "view-waiting", "view-letter"];
   const showView = v => { for (const n of VIEWS) $(n).hidden = n !== v; document.body.classList.toggle("waiting-only", v === "view-waiting"); };
-  let route = { view: "home", id: "" }, navToken = 0, homeScroll = 0, insideApp = false;
+  let route = { view: "home", id: "" }, navToken = 0, homeScroll = 0, lettersScroll = 0, insideApp = false;
   history.scrollRestoration = "manual";
 
   const parseRoute = () => {
     const m = location.hash.match(/^#\/(letter|waiting)\/([\w-]+)$/);
-    return m ? { view: m[1], id: m[2] } : { view: "home", id: "" };
+    if (m) return { view: m[1], id: m[2] };
+    return location.hash === "#/letters" ? { view: "letters", id: "" } : { view: "home", id: "" };
   };
   // "Back": backwards if we came from another page of this app; otherwise (direct link), to the home page.
   const goBack = () => { if (insideApp) history.back(); else location.hash = "#/"; };
@@ -920,15 +928,21 @@
   async function navigate() {
     const mine = ++navToken, previous = route.view;
     if (previous === "home") homeScroll = scrollY;
+    if (previous === "letters") lettersScroll = scrollY;
     route = parseRoute();
-    if (memoryDialog.open) memoryDialog.close();
-    if (route.view === "waiting") waitingView(route.id, mine);
+    if (route.view === "letters") {
+      document.title = "Mis cartas · El Chismoso";
+      showView("view-letters");
+      await loadLetters();
+      if (mine === navToken) scrollTo(0, lettersScroll);
+    } else if (route.view === "waiting") waitingView(route.id, mine);
     else if (route.view === "letter") await letterView(route.id, mine);
     else {
       document.title = "El Chismoso";
       showView("view-home");
       scrollTo(0, homeScroll);
-      loadLetters();
+      memoryChat.refresh(false);
+      loadCount();
       loadBackup();
     }
   }

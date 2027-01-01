@@ -41,8 +41,10 @@ de tu red local, y **El Chismoso** te devuelve, en español:
 - **qué hacer**, paso a paso, y qué tan **urgente** es,
 - y unas **etiquetas** para que todo quede organizado y se pueda filtrar.
 
-Todo se queda en una biblioteca ("Ya lo sé todo, así que pregunta") con filtro por etiqueta.
-Cada carta se abre en su propia página, y el botón Atrás del navegador te devuelve a la lista.
+Todo se queda en una biblioteca. La portada no la lista: es solo para **subir una carta** y
+**preguntar** (arriba dice cuántas cartas ya leyó: "13 cartas que ya leí, así que pregunta").
+Para verlas una por una, el botón **"Ver todas mis cartas"** abre una página aparte, con filtro
+por etiqueta. Cada carta se abre en su propia página, y el botón Atrás del navegador te devuelve a la lista.
 
 Si la carta tiene **varias páginas**, no hay problema: lo que eliges (una foto
 por página, varios PDF, o una mezcla) cae primero en una **bandeja**, donde
@@ -50,8 +52,8 @@ puedes añadir más páginas, reordenarlas o quitar una que salió movida. Hasta
 no le das a **"Listo, chismosea"** no empieza a trabajar, y entonces trata todo
 lo de la bandeja como **una sola carta**. Mientras la lee, ves una pantalla de espera
 (el sobre con los ojos que miran a todos lados, "Chismoseando…") y, en cuanto
-terminó, te lleva directo a la carta, sin buscarla en la lista. En la portada, cada tarjeta lleva un icono que te dice
-de un vistazo si es un documento suelto (📄) o un grupo de archivos (📑).
+terminó, te lleva directo a la carta, sin buscarla en la lista. En la carta, una
+insignia te dice si es un documento suelto (📄) o un grupo de archivos (📑).
 
 Y si algo no queda claro, **dentro de cada carta puedes preguntarle más** a
 Claude ("¿cuánto pagaría si me paso del plazo?", "¿quién firma?") y te responde
@@ -59,15 +61,19 @@ ahí mismo. Cada carta guarda su propio historial de preguntas y respuestas, y l
 ves cada vez que la abres.
 
 Y como todas las cartas que ya leyó forman su **memoria**, también puedes
-preguntarle por **todas a la vez** desde la barra de la biblioteca, en la
-portada: "¿tengo algún plazo del Finanzamt este mes?", "¿cuánto tengo que pagar
-antes de que acabe el año?", "¿ya puedo tirar las más viejas?". Puedes nombrar
-etiquetas (`#finanzamt`) para acotar. La respuesta sale en un panel, con enlaces
-a las cartas que usó, y tus preguntas anteriores quedan guardadas. Para filtrar la
-lista hay un **buscador de etiquetas**: escribes unas letras, te sugiere las que
-coinciden (con cuántas cartas tiene cada una) y eliges con el ratón o con las
-flechas y Enter. Debajo quedan, como botones rápidos, las 8 etiquetas más usadas,
-así que la lista de etiquetas puede crecer sin estorbar.
+preguntarle por **todas a la vez** desde el cuadro de la portada: "¿tengo algún
+plazo del Finanzamt este mes?", "¿cuánto tengo que pagar antes de que acabe el
+año?", "¿ya puedo tirar las más viejas?". Puedes nombrar etiquetas (`#finanzamt`)
+para acotar. Es un único cuadro de texto: Enter envía (Shift+Enter, línea nueva) o
+el botón de la flecha, y la conversación aparece justo debajo, en la misma página,
+con enlaces a las cartas que usó. "Listo, entendí" la cierra (queda guardada) y
+"Ver mis preguntas anteriores" la vuelve a abrir.
+
+En **"Ver todas mis cartas"** hay un **buscador de etiquetas**: escribes unas
+letras, te sugiere las que coinciden (con cuántas cartas tiene cada una) y eliges
+con el ratón o con las flechas y Enter. Debajo quedan, como botones rápidos, las 8
+etiquetas más usadas, así que la lista de etiquetas puede crecer sin estorbar. Cada
+tarjeta muestra solo el título, el remitente y sus etiquetas.
 
 Dentro de cada carta, junto a sus etiquetas, el botón **"+ Agregar nuevo"** abre un
 diálogo para ponerle **tus propias etiquetas**: escribes y, si no existe, te
@@ -75,10 +81,10 @@ ofrece crearla ("Crear #ivis"); si ya existe en otra carta, la eliges de la list
 y la reutilizas. Sirve para corregir al Chismoso cuando no entendió de quién o de
 qué era una carta.
 
-Para que la portada siga rápida con cientos o miles de cartas, la lista se carga
-**de 5 en 5**: salen las 5 más recientes y un botón "Mostrar 5 más" trae las
-siguientes. Los filtros por etiqueta y las preguntas siempre cuentan con **todas**
-las cartas, no solo con las que se ven.
+Para que siga rápido con cientos o miles de cartas, la portada solo pide cuántas hay,
+y la lista se carga **de 10 en 10**: salen las 10 más recientes y un botón "Mostrar 10
+más" trae las siguientes. Los filtros por etiqueta y las preguntas siempre cuentan con
+**todas** las cartas, no solo con las que se ven.
 
 ## Cómo funciona
 
@@ -123,7 +129,7 @@ las cartas, no solo con las que se ven.
 ## Cómo luce
 
 <p align="center">
-  <img src="assets/screenshots/home.png" alt="Portada de El Chismoso: zona para soltar cartas, barra para preguntar, etiquetas y biblioteca, con el icono de documento suelto o de grupo en cada tarjeta" width="460">
+  <img src="assets/screenshots/home.png" alt="Portada de El Chismoso: zona para soltar cartas, cuadro para preguntar con la flecha de enviar y los botones de preguntas anteriores y de todas las cartas" width="460">
   &nbsp;
   <img src="assets/screenshots/tray.png" alt="La bandeja: tres fotos de una carta de varias páginas esperando el botón Listo, chismosea" width="460">
 </p>
@@ -135,14 +141,16 @@ las cartas, no solo con las que se ven.
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/memory.png" alt="Pop-up para preguntar por todas las cartas a la vez, con su historial" width="460">
+  <img src="assets/screenshots/memory.png" alt="Portada con una pregunta sobre todas las cartas y su respuesta justo debajo del cuadro de texto" width="460">
+  &nbsp;
+  <img src="assets/screenshots/letters.png" alt="Página de todas las cartas: buscador de etiquetas y tarjetas con título, remitente y etiquetas" width="460">
 </p>
 
 <p align="center"><sub>
-  De izquierda a derecha y de arriba abajo: la portada (cada tarjeta dice si es un
-  documento suelto o un grupo de archivos), la bandeja para armar una carta de varias
-  páginas, el detalle de una carta, las preguntas dentro de una carta y las preguntas
-  sobre todas las cartas a la vez.<br>
+  De izquierda a derecha y de arriba abajo: la portada, la bandeja para armar una carta
+  de varias páginas, el detalle de una carta, las preguntas dentro de una carta, las
+  preguntas sobre todas las cartas a la vez (la respuesta sale debajo del cuadro) y la
+  página con todas las cartas y su buscador de etiquetas.<br>
   Capturas con cartas ficticias de ejemplo (recordatorios y avisos inventados).
   La página se adapta al móvil y cambia sola entre modo claro y oscuro.
 </sub></p>
@@ -358,11 +366,11 @@ queda en tu máquina.
   error, vuelve a correr `claude auth login`.
 - Preguntar por toda la biblioteca lee cada vez las fichas de todas las cartas;
   con muchas cartas tardará más. Eso **no lo he probado** con una biblioteca grande.
-  Lo que sí medí es la portada: con 3000 cartas inventadas (`tools/make_dummy_letters.py`)
+  Lo que sí medí es la lista de cartas: con 3000 cartas inventadas (`tools/make_dummy_letters.py`)
   la lista pasó de 1,4 MB y 0,4 s a unos 2 KB y 0,15 s. Con decenas de miles de
   cartas habría que guardar un índice.
-- Esto es la versión 0: la persistencia son archivos en disco, sin respaldos
-  automáticos.
+- Esto es la versión 0: la persistencia son archivos en disco; la copia de
+  seguridad diaria a S3 es opcional (ver más arriba).
 
 ## API rápida
 
